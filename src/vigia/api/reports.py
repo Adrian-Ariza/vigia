@@ -2,7 +2,8 @@
 
 A report is reliable when the photo shows an event with enough confidence; otherwise it is
 suspicious (no event in the photo, or a doubtful one). Only reliable reports are public and
-change the map; suspicious ones are kept for the administrator to review and delete.
+change the map; suspicious ones are kept for the administrator to review. The administrator
+can delete any report and attach a private note to it.
 """
 
 import datetime as dt
@@ -51,10 +52,17 @@ CREATE TABLE IF NOT EXISTS reports (
     scenario_month_rain_mm REAL,
     source TEXT NOT NULL,
     photo TEXT NOT NULL,
-    scores TEXT NOT NULL DEFAULT '{}'
+    scores TEXT NOT NULL DEFAULT '{}',
+    note TEXT NOT NULL DEFAULT '',
+    note_updated_at TEXT
 )
 """
-MIGRATIONS = {"scores": "ALTER TABLE reports ADD COLUMN scores TEXT NOT NULL DEFAULT '{}'"}
+MIGRATIONS = {
+    "scores": "ALTER TABLE reports ADD COLUMN scores TEXT NOT NULL DEFAULT '{}'",
+    "note": "ALTER TABLE reports ADD COLUMN note TEXT NOT NULL DEFAULT ''",
+    "note_updated_at": "ALTER TABLE reports ADD COLUMN note_updated_at TEXT",
+}
+MAX_NOTE_LENGTH = 1000
 
 
 @dataclass(frozen=True)
@@ -75,6 +83,8 @@ class Report:
     source: str
     photo: str
     scores: str = "{}"
+    note: str = ""
+    note_updated_at: str | None = None
 
     @property
     def reliable(self) -> bool:
@@ -91,7 +101,7 @@ class Report:
 
     def public(self) -> dict[str, Any]:
         data = asdict(self)
-        for private in ("photo", "scores", "lat", "lon"):
+        for private in ("photo", "scores", "lat", "lon", "note", "note_updated_at"):
             data.pop(private)
         data["photo_url"] = f"/api/reports/{self.id}/photo"
         return data
@@ -194,6 +204,18 @@ class ReportStore:
             rows = self._connection.execute("SELECT * FROM reports ORDER BY id DESC").fetchall()
         reports = [Report(**dict(row)) for row in rows]
         return [r for r in reports if trust is None or r.trust == trust]
+
+    def set_note(self, report_id: int, note: str) -> Report | None:
+        """Replace the administrator's note; an empty note clears it."""
+        text = note.strip()
+        updated_at = dt.datetime.now(dt.UTC).isoformat(timespec="seconds") if text else None
+        with self._lock:
+            cursor = self._connection.execute(
+                "UPDATE reports SET note = ?, note_updated_at = ? WHERE id = ?",
+                (text, updated_at, report_id),
+            )
+            self._connection.commit()
+        return self.get(report_id) if cursor.rowcount else None
 
     def delete(self, report_id: int) -> bool:
         with self._lock:

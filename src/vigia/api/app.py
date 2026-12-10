@@ -42,7 +42,14 @@ from PIL import Image
 from pydantic import BaseModel, Field
 
 from vigia.api.forecast import ForecastProvider
-from vigia.api.reports import MIN_CONFIDENCE, Report, ReportStore, Trust, compare
+from vigia.api.reports import (
+    MAX_NOTE_LENGTH,
+    MIN_CONFIDENCE,
+    Report,
+    ReportStore,
+    Trust,
+    compare,
+)
 from vigia.api.service import (
     MAX_EXTRA_RAIN_MM,
     MAX_MONTH_RAIN_MM,
@@ -99,6 +106,10 @@ class Settings:
 class ScenarioBody(BaseModel):
     extra_rain_mm: float = Field(0.0, ge=0.0, le=MAX_EXTRA_RAIN_MM)
     month_rain_mm: float | None = Field(None, ge=0.0, le=MAX_MONTH_RAIN_MM)
+
+
+class NoteBody(BaseModel):
+    note: str = Field("", max_length=MAX_NOTE_LENGTH)
 
 
 class RateLimiter:
@@ -384,16 +395,19 @@ def create_app(
     def admin_report_photo(report_id: int) -> FileResponse:
         return photo_response(store.get(report_id))
 
-    @admin.delete("/reports/{report_id}", status_code=204)
-    def admin_delete_report(report_id: int) -> Response:
-        report = store.get(report_id)
+    @admin.put("/reports/{report_id}/note")
+    def admin_report_note(report_id: int, body: NoteBody) -> dict[str, Any]:
+        """Private note of the administrator; never shown on the public map."""
+        report = store.set_note(report_id, body.note)
         if report is None:
             raise HTTPException(status_code=404, detail="Reporte no encontrado")
-        if report.reliable:
-            raise HTTPException(
-                status_code=409, detail="Solo se pueden eliminar reportes sospechosos"
-            )
-        store.delete(report_id)
+        return {**report.admin(), "barrio": barrio_name(report)}
+
+    @admin.delete("/reports/{report_id}", status_code=204)
+    def admin_delete_report(report_id: int) -> Response:
+        """Deletes any report and its photo; a reliable one also stops changing the map."""
+        if not store.delete(report_id):
+            raise HTTPException(status_code=404, detail="Reporte no encontrado")
         return Response(status_code=204)
 
     app.include_router(admin)

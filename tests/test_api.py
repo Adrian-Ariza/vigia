@@ -415,24 +415,52 @@ def test_admin_sees_every_report_with_trust_and_scores(data_dir: Path) -> None:
     assert client.get(by_id[suspicious]["photo_url"]).status_code == 401
 
 
-def test_only_the_admin_can_delete_and_only_suspicious_reports(data_dir: Path) -> None:
+def test_only_the_admin_can_delete_any_report(data_dir: Path) -> None:
     client, classifier = _make_client(data_dir)
     suspicious = _report_as(client, classifier, Classification("ninguno", 0.8, None, {}))
     reliable = _report_as(client, classifier, Classification("derrumbe", 0.9, "grave", {}))
     photos = data_dir / "reports" / "photos"
     assert (photos / f"report-{suspicious}.jpg").exists()
+    assert _risk_by_cell(client)["c-2"]["reported_event"] is True
 
     assert client.delete(f"/api/admin/reports/{suspicious}").status_code == 401
     assert client.delete(f"/api/reports/{suspicious}").status_code == 405
-    assert client.delete(f"/api/admin/reports/{reliable}", headers=ADMIN).status_code == 409
     assert client.delete(f"/api/admin/reports/{suspicious}", headers=ADMIN).status_code == 204
     assert client.delete(f"/api/admin/reports/{suspicious}", headers=ADMIN).status_code == 404
-
-    remaining = client.get("/api/admin/reports", headers=ADMIN).json()["reports"]
-    assert [r["id"] for r in remaining] == [reliable]
     assert not (photos / f"report-{suspicious}.jpg").exists()
     assert client.get(f"/api/admin/reports/{suspicious}/photo", headers=ADMIN).status_code == 404
-    assert _risk_by_cell(client)["c-2"]["reported_event"] is True  # reliable one stays
+
+    assert client.delete(f"/api/admin/reports/{reliable}", headers=ADMIN).status_code == 204
+    assert client.get("/api/admin/reports", headers=ADMIN).json()["reports"] == []
+    assert client.get("/api/reports").json()["reports"] == []
+    assert client.get(f"/api/reports/{reliable}/photo").status_code == 404
+    assert not (photos / f"report-{reliable}.jpg").exists()
+    assert _risk_by_cell(client)["c-2"]["reported_event"] is False  # the map forgets it
+
+
+def test_admin_notes_are_private_and_can_be_cleared(data_dir: Path) -> None:
+    client, classifier = _make_client(data_dir)
+    reliable = _report_as(client, classifier, Classification("derrumbe", 0.9, "grave", {}))
+    url = f"/api/admin/reports/{reliable}/note"
+
+    assert client.put(url, json={"note": "Visto en campo"}).status_code == 401
+    saved = client.put(url, json={"note": "  Visto en campo por la UNGRD  "}, headers=ADMIN)
+    assert saved.status_code == 200
+    assert saved.json()["note"] == "Visto en campo por la UNGRD"
+    assert saved.json()["note_updated_at"] is not None
+
+    listed = client.get("/api/admin/reports", headers=ADMIN).json()["reports"][0]
+    assert listed["note"] == "Visto en campo por la UNGRD"
+    public = client.get("/api/reports").json()["reports"][0]
+    assert "note" not in public and "note_updated_at" not in public
+
+    cleared = client.put(url, json={"note": "   "}, headers=ADMIN).json()
+    assert cleared["note"] == "" and cleared["note_updated_at"] is None
+
+    too_long = client.put(url, json={"note": "x" * 1001}, headers=ADMIN)
+    assert too_long.status_code == 422
+    missing = client.put("/api/admin/reports/999/note", json={"note": "x"}, headers=ADMIN)
+    assert missing.status_code == 404
 
 
 def test_existing_report_database_gains_the_scores_column(data_dir: Path) -> None:
@@ -446,6 +474,23 @@ def test_existing_report_database_gains_the_scores_column(data_dir: Path) -> Non
         connection.execute(old_schema)
     client, _ = _make_client(data_dir)
     assert _post_report(client).status_code == 201
+
+
+def test_existing_report_database_gains_the_note_columns(data_dir: Path) -> None:
+    import sqlite3
+
+    db = data_dir / "reports" / "reports.sqlite3"
+    db.parent.mkdir(parents=True)
+    note_columns = ",\n    note TEXT NOT NULL DEFAULT '',\n    note_updated_at TEXT"
+    old_schema = SCHEMA.replace(note_columns, "")
+    assert "note" not in old_schema
+    with sqlite3.connect(db) as connection:
+        connection.execute(old_schema)
+    client, _ = _make_client(data_dir)
+    assert _post_report(client).status_code == 201
+    report_id = client.get("/api/admin/reports", headers=ADMIN).json()["reports"][0]["id"]
+    saved = client.put(f"/api/admin/reports/{report_id}/note", json={"note": "ok"}, headers=ADMIN)
+    assert saved.json()["note"] == "ok"
 
 
 def test_only_the_admin_changes_the_shared_scenario(client: TestClient) -> None:
