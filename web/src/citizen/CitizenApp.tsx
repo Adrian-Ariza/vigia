@@ -15,6 +15,7 @@ import {
   type Scenario,
 } from '../api'
 import { BotPoster, LevelChip, RainGauge, ResultChip, SiteHeader, WebReportForm } from '../components'
+import { AlertsDrawer } from '../AlertsDrawer'
 import { EventIcon } from '../icons'
 import {
   EVENT_HINT,
@@ -49,6 +50,7 @@ function sameScenario(a: Scenario, b: Scenario): boolean {
 }
 
 export default function CitizenApp() {
+  const [alertsOpen, setAlertsOpen] = useState(() => ['#alertas', '#reportes'].includes(window.location.hash))
   const [config, setConfig] = useState<AppConfig | null>(null)
   const [barrios, setBarrios] = useState<Barrios | null>(null)
   const [scenario, setScenario] = useState<Scenario>(REAL_FORECAST)
@@ -166,7 +168,23 @@ export default function CitizenApp() {
     })
   }
 
+  useEffect(() => {
+    const onHash = () => {
+      if (['#alertas', '#reportes'].includes(window.location.hash)) setAlertsOpen(true)
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+
+  function closeAlerts() {
+    setAlertsOpen(false)
+    if (['#alertas', '#reportes'].includes(window.location.hash)) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    }
+  }
+
   function showOnMap(report: Report) {
+    closeAlerts()
     setSelectedCellId(report.cell_id)
     setFocus({ cellId: report.cell_id, nonce: Date.now() })
     document.getElementById('mapa')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
@@ -174,7 +192,8 @@ export default function CitizenApp() {
 
   return (
     <div className="citizen">
-      <SiteHeader current="mapa" />
+      <SiteHeader current="mapa" onAlerts={() => setAlertsOpen(true)} alertsOpen={alertsOpen} />
+      <AlertsDrawer open={alertsOpen} onClose={closeAlerts} reports={reports} onShowMap={showOnMap} />
 
       <aside className="side side-left" aria-label="Filtros del mapa">
         <section className="intro">
@@ -330,6 +349,7 @@ export default function CitizenApp() {
 
         <section className="card" id="reportes">
           <h2>Reportes recientes</h2>
+          <button type="button" className="open-alert-feed" onClick={() => setAlertsOpen(true)}>Ver alertas en tarjetas ↕</button>
           {recent.length > 0 ? (
             <ul className="report-list">
               {recent.map((r) => (
