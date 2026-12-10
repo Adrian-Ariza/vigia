@@ -141,7 +141,7 @@ export function LocationCard({
   }, [last])
 
   useEffect(() => {
-    if (!(demo ? rememberDemo : enabled && remember) || level !== 'alto' || !position || error || position.accuracy > 100) return
+    if (!warningLevel || !position || !(demo ? rememberDemo : remember)) return
     if (Date.now() - position.timestamp >= SAVE_EVERY || (checkpoint && position.timestamp - checkpoint.timestamp < SAVE_EVERY)) return
     if (demo) {
       setDemoLast(position)
@@ -154,7 +154,7 @@ export function LocationCard({
       setRemember(false)
       setShareError('El navegador bloqueó el almacenamiento de la ubicación.')
     }
-  }, [demo, enabled, remember, rememberDemo, level, position, checkpoint, error])
+  }, [demo, remember, rememberDemo, warningLevel, position, checkpoint])
 
   function simulate(feature: RiskResponse['cells']['features'][number]) {
     const ring = feature.geometry.coordinates[0].slice(0, -1)
@@ -263,13 +263,13 @@ export function LocationCard({
       {enabled && (
         <label className="location-consent">
           <input type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />
-          Guardar mi última ubicación en riesgo alto
+          Guardar mi última ubicación en riesgo medio o alto
         </label>
       )}
       {demo && (
         <label className="location-consent">
           <input type="checkbox" checked={rememberDemo} onChange={(event) => setRememberDemo(event.target.checked)} />
-          Guardar checkpoint de prueba en riesgo alto
+          Guardar checkpoint de prueba en riesgo medio o alto
         </label>
       )}
       {checkpoint && (
