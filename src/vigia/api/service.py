@@ -20,7 +20,7 @@ from shapely.geometry import Point, shape
 from vigia.api.forecast import RainSeries
 from vigia.api.reports import NEIGHBOUR_RADIUS_M, Report, raise_level
 from vigia.geo import to_metric
-from vigia.models.risk import Level, combine, level_from_thresholds
+from vigia.models.risk import LEVELS, Level, combine, level_from_thresholds
 from vigia.models.trigger import FEATURES as TRIGGER_FEATURES
 from vigia.models.trigger import WINDOW_DAYS, rain_features
 
@@ -85,6 +85,8 @@ class Trigger:
     index: float
     level: Level
     factors: list[dict[str, Any]]
+    rainfall_level: Level | None
+    rainfall_drives_level: bool
 
 
 def trigger_features(
@@ -159,6 +161,15 @@ class RiskService:
         }
         report = json.loads((data_dir / "models" / "trigger_report.json").read_text())
         self.thresholds = report["level_thresholds"]
+        baseline = report.get("models", {}).get("baseline_rain_window")
+        self.rainfall_thresholds: tuple[float, float] | None = (
+            (
+                baseline["test_at_medium_or_above"]["threshold"],
+                baseline["test_at_high"]["threshold"],
+            )
+            if baseline
+            else None
+        )
         model = xgb.XGBClassifier()
         model.load_model(data_dir / "models" / "trigger_xgb.json")
         self._booster = model.get_booster()
@@ -208,7 +219,19 @@ class RiskService:
             for label, value in sorted(merged.items(), key=lambda i: abs(i[1]), reverse=True)[:3]
         ]
         level = level_from_thresholds(index, self.thresholds["medium"], self.thresholds["high"])
-        return Trigger(features, round(index, 4), level, factors), series
+        rainfall_level = (
+            level_from_thresholds(features["rain_window_mm"], *self.rainfall_thresholds)
+            if self.rainfall_thresholds
+            else None
+        )
+        rainfall_drives_level = rainfall_level is not None and LEVELS.index(
+            rainfall_level
+        ) > LEVELS.index(level)
+        if rainfall_drives_level and rainfall_level is not None:
+            level = rainfall_level
+        return Trigger(
+            features, round(index, 4), level, factors, rainfall_level, rainfall_drives_level
+        ), series
 
     def predicted_level(self, cell_id: str, scenario: Scenario) -> Level:
         """Model risk for a cell, before any report adjustment."""
@@ -275,6 +298,8 @@ class RiskService:
                 "index": trigger.index,
                 "level": trigger.level,
                 "factors": trigger.factors,
+                "rainfall_level": trigger.rainfall_level,
+                "rainfall_drives_level": trigger.rainfall_drives_level,
             },
             "summary": summary,
             "cells": {"type": "FeatureCollection", "features": features},
@@ -313,11 +338,16 @@ class RiskService:
         else:
             risk = model_level
             report_text = ""
+        rainfall_note = (
+            " El acumulado previsto supera el umbral de lluvia de referencia."
+            if trigger.rainfall_drives_level
+            else ""
+        )
         sentence = (
             f"Riesgo {risk}. Lluvia: nivel {trigger.level}, con {rain['rain_window_mm']:.0f} mm "
             f"en los próximos 3 días y {rain['rain_prev_30d_mm']:.0f} mm el mes anterior. "
             f"Terreno: susceptibilidad {FEMININE[props['susceptibility_level']]}, "
-            f"sobre todo por {terrain_text}.{report_text}"
+            f"sobre todo por {terrain_text}.{rainfall_note}{report_text}"
         )
         return {
             "cell_id": cell_id,

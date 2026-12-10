@@ -181,6 +181,26 @@ def test_month_rain_overrides_antecedent_rain_proportionally() -> None:
     assert features["rain_prev_3d_mm"] == pytest.approx(30)
 
 
+def test_simulated_24h_rain_can_raise_risk_when_model_stays_low(data_dir: Path) -> None:
+    report_path = data_dir / "models" / "trigger_report.json"
+    report = json.loads(report_path.read_text())
+    report["models"] = {
+        "baseline_rain_window": {
+            "test_at_medium_or_above": {"threshold": 40.6},
+            "test_at_high": {"threshold": 64.7},
+        }
+    }
+    report_path.write_text(json.dumps(report))
+    client, _ = _make_client(data_dir)
+    for extra, level in [(0, "bajo"), (50, "medio"), (70, "alto")]:
+        params = {"extra_24h_mm": extra}
+        risk = client.get("/api/risk", params=params).json()
+        assert risk["trigger"]["level"] == level
+        assert risk["rain"]["rain_window_mm"] == extra + 6
+        explanation = client.get("/api/cells/c-1/explanation", params=params).json()
+        assert explanation["risk_level"] == risk["cells"]["features"][0]["properties"]["risk_level"]
+
+
 def test_parse_forecast_marks_today_as_first_forecast_day() -> None:
     days = PAST_DAYS + FORECAST_DAYS
     times = [(TODAY - dt.timedelta(days=PAST_DAYS - i)).isoformat() for i in range(days)]

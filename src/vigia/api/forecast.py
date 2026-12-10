@@ -20,7 +20,7 @@ log = logging.getLogger(__name__)
 FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
 PAST_DAYS = 31
 FORECAST_DAYS = 3
-CACHE_TTL_S = 3600
+CACHE_TTL_S = 900
 
 
 @dataclass(frozen=True)

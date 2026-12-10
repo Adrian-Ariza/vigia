@@ -70,7 +70,7 @@ export interface RiskResponse {
   weather_24h?: ShortForecast | null
   extra_24h_mm?: number
   rain: Record<string, number>
-  trigger: { index: number; level: Level; factors: Factor[] }
+  trigger: { index: number; level: Level; factors: Factor[]; rainfall_drives_level?: boolean }
   summary: Record<string, Record<Level, number>>
   cells: FeatureCollection<Polygon, CellProperties>
 }

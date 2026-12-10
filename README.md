@@ -96,6 +96,8 @@ El modelo de activación por lluvia es bastante sensible a las precipitaciones d
 
 Al seleccionar una celda del mapa se puede consultar por qué tiene ese nivel de riesgo, utilizando las contribuciones SHAP de ambos modelos.
 
+El mapa ciudadano muestra la precipitación actual, el acumulado y el pico horario de las próximas 24 horas. La simulación personal añade lluvia al pronóstico real en esa ventana. El mapa conserva la susceptibilidad de cada celda y aplica el mayor nivel entre XGBoost y la regla de referencia del acumulado de tres días (40,6 mm para medio y 64,7 mm para alto). El nivel combinado es orientativo.
+
 ### Cómo ejecutar la demostración
 
 ```bash

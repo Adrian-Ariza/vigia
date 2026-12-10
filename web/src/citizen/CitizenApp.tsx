@@ -452,7 +452,9 @@ export default function CitizenApp() {
               <div>
                 <LevelChip level={risk.trigger.level} />
                 <p className="muted small">
-                  Cuánto aumenta la lluvia el riesgo de deslizamiento hoy. Por barrio:
+                  {risk.trigger.rainfall_drives_level
+                    ? 'El acumulado previsto elevó el nivel según los umbrales de lluvia de referencia.'
+                    : 'Cuánto aumenta la lluvia el riesgo de deslizamiento hoy.'}
                 </p>
               </div>
             </div>
