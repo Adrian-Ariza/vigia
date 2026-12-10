@@ -18,7 +18,10 @@ export interface CellProperties {
   raised_by_report: boolean
 }
 
-export type ReportResult = 'confirmado' | 'no_prevista' | 'sin_evento' | 'dudosa'
+export type ReportResult = 'confirmado' | 'no_prevista' | 'reportado' | 'sin_evento' | 'dudosa'
+export type ReportLabel = 'derrumbe' | 'inundacion' | 'incendio' | 'ninguno'
+export type EventLabel = Exclude<ReportLabel, 'ninguno'>
+export type Trust = 'confiable' | 'sospechoso'
 
 export interface Report {
   id: number
@@ -26,7 +29,7 @@ export interface Report {
   barrio_id: string
   barrio: string
   cell_id: string
-  label: 'derrumbe' | 'inundacion' | 'incendio' | 'ninguno'
+  label: ReportLabel
   confidence: number
   severity: 'leve' | 'grave' | null
   predicted_level: Level
@@ -113,12 +116,12 @@ export const fetchExplanation = (cellId: string, scenario: Scenario, signal?: Ab
 
 export const fetchConfig = (signal?: AbortSignal) => getJson<AppConfig>('/api/config', signal)
 
-export async function putScenario({ extraRainMm, monthRainMm }: Scenario): Promise<void> {
-  await fetch('/api/scenario', {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ extra_rain_mm: extraRainMm, month_rain_mm: monthRainMm }),
-  })
+export async function fetchScenario(signal?: AbortSignal): Promise<Scenario> {
+  const body = await getJson<{ extra_rain_mm: number; month_rain_mm: number | null }>(
+    '/api/scenario',
+    signal,
+  )
+  return { extraRainMm: body.extra_rain_mm, monthRainMm: body.month_rain_mm }
 }
 
 export const fetchReports = (sinceId: number, signal?: AbortSignal) =>
@@ -132,4 +135,65 @@ export async function postReport(photo: File, barrioId: string): Promise<{ messa
   const body = (await response.json()) as { message?: string; detail?: string }
   if (!response.ok) throw new Error(body.detail ?? `Error ${response.status}`)
   return { message: body.message ?? '' }
+}
+
+export interface AdminReport extends Report {
+  lat: number | null
+  lon: number | null
+  scenario_extra_rain_mm: number
+  scenario_month_rain_mm: number | null
+  scores: Partial<Record<ReportLabel, number>>
+  trust: Trust
+  suspicion_reason: string | null
+}
+
+export interface AdminReportList {
+  reports: AdminReport[]
+  counts: { total: number; confiable: number; sospechoso: number }
+}
+
+/** The token was missing, wrong, or the panel is not configured: the user must sign in again. */
+export class AdminAccessError extends Error {}
+
+async function adminFetch(token: string, url: string, init: RequestInit = {}): Promise<Response> {
+  const response = await fetch(url, {
+    ...init,
+    headers: { ...init.headers, Authorization: `Bearer ${token}` },
+  })
+  if (response.status === 401 || response.status === 503 || response.status === 429) {
+    const body = (await response.json().catch(() => ({}))) as { detail?: string }
+    throw new AdminAccessError(body.detail ?? `Error ${response.status}`)
+  }
+  if (!response.ok) {
+    const body = (await response.json().catch(() => ({}))) as { detail?: string }
+    throw new Error(body.detail ?? `Error ${response.status}`)
+  }
+  return response
+}
+
+export async function checkAdminSession(token: string): Promise<void> {
+  await adminFetch(token, '/api/admin/session')
+}
+
+export async function fetchAdminReports(token: string, signal?: AbortSignal): Promise<AdminReportList> {
+  return (await (await adminFetch(token, '/api/admin/reports', { signal })).json()) as AdminReportList
+}
+
+export async function fetchAdminPhoto(token: string, photoUrl: string): Promise<Blob> {
+  return (await adminFetch(token, photoUrl)).blob()
+}
+
+export async function putAdminScenario(
+  token: string,
+  { extraRainMm, monthRainMm }: Scenario,
+): Promise<void> {
+  await adminFetch(token, '/api/admin/scenario', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ extra_rain_mm: extraRainMm, month_rain_mm: monthRainMm }),
+  })
+}
+
+export async function deleteAdminReport(token: string, id: number): Promise<void> {
+  await adminFetch(token, `/api/admin/reports/${id}`, { method: 'DELETE' })
 }

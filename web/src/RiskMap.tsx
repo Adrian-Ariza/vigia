@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
 import L from 'leaflet'
 import type { Barrios, Level, Report, RiskResponse } from './api'
-import { LABEL_TEXT, RESULT_TEXT } from './labels'
+import { eventIconHtml } from './eventIconPaths'
+import { formatConfidence, LABEL_TEXT, RESULT_TEXT } from './labels'
 
 const LEVEL_COLORS: Record<Level, string> = {
   bajo: '#2E7D4F',
@@ -15,12 +16,29 @@ const MAX_ZOOM = 19
 // so zoom-18 tiles are enlarged instead of requesting missing ones.
 const SATELLITE_NATIVE_ZOOM = 18
 
+export interface MapLayers {
+  cells: boolean
+  reports: boolean
+  barrios: boolean
+}
+
 interface Props {
   barrios: Barrios | null
   risk: RiskResponse | null
   reports: Report[]
   selectedCellId: string | null
   onSelectCell: (cellId: string) => void
+  layers?: MapLayers
+  /** Changing the nonce flies the map to the cell, even if it is the same cell again. */
+  focus?: { cellId: string; nonce: number } | null
+}
+
+const ALL_LAYERS: MapLayers = { cells: true, reports: true, barrios: true }
+
+function toggle(map: L.Map, layer: L.Layer | null, visible: boolean) {
+  if (!layer) return
+  if (visible && !map.hasLayer(layer)) layer.addTo(map)
+  if (!visible && map.hasLayer(layer)) layer.remove()
 }
 
 function escapeHtml(text: string): string {
@@ -34,18 +52,28 @@ function reportPopup(report: Report): string {
       <img src="${escapeHtml(report.photo_url)}" alt="Foto del reporte en ${escapeHtml(report.barrio)}" />
       <p><b>${LABEL_TEXT[report.label]}</b> · ${escapeHtml(report.barrio)}</p>
       <p><span class="chip result-${report.result}">${RESULT_TEXT[report.result]}</span>
-         confianza ${report.confidence >= 0.995 ? '>99' : Math.round(report.confidence * 100)} %</p>
+         confianza ${formatConfidence(report.confidence)}</p>
       <p class="muted">${escapeHtml(when)}</p>
     </div>`
 }
 
-export function RiskMap({ barrios, risk, reports, selectedCellId, onSelectCell }: Props) {
+export function RiskMap({
+  barrios,
+  risk,
+  reports,
+  selectedCellId,
+  onSelectCell,
+  layers = ALL_LAYERS,
+  focus = null,
+}: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<L.Map | null>(null)
   const barrioLayerRef = useRef<L.GeoJSON | null>(null)
   const cellLayerRef = useRef<L.GeoJSON | null>(null)
   const reportLayerRef = useRef<L.LayerGroup | null>(null)
   const onSelectRef = useRef(onSelectCell)
+  const layersRef = useRef(layers)
+  const cellCentersRef = useRef(new Map<string, L.LatLngBounds>())
 
   useEffect(() => {
     onSelectRef.current = onSelectCell
@@ -98,8 +126,9 @@ export function RiskMap({ barrios, risk, reports, selectedCellId, onSelectCell }
           className: 'barrio-label',
         })
       },
-    }).addTo(map)
+    })
     barrioLayerRef.current = layer
+    toggle(map, layer, layersRef.current.barrios)
     map.fitBounds(layer.getBounds(), { padding: [40, 40] })
   }, [barrios])
 
@@ -107,6 +136,7 @@ export function RiskMap({ barrios, risk, reports, selectedCellId, onSelectCell }
     const map = mapRef.current
     if (!map || !risk) return
     cellLayerRef.current?.remove()
+    const bounds = new Map<string, L.LatLngBounds>()
     const layer = L.geoJSON(risk.cells, {
       style: (feature) => {
         const props = feature?.properties
@@ -127,11 +157,16 @@ export function RiskMap({ barrios, risk, reports, selectedCellId, onSelectCell }
           : props.raised_by_report
             ? ' · subió por un reporte cercano'
             : ''
+        bounds.set(props.cell_id, (featureLayer as L.Polygon).getBounds())
         featureLayer.on('click', () => onSelectRef.current(props.cell_id))
-        featureLayer.bindTooltip(`Riesgo ${props.risk_level}${note}`, { sticky: true })
+        featureLayer.bindTooltip(`Riesgo de deslizamiento ${props.risk_level}${note}`, {
+          sticky: true,
+        })
       },
-    }).addTo(map)
+    })
     cellLayerRef.current = layer
+    toggle(map, layer, layersRef.current.cells)
+    cellCentersRef.current = bounds
     barrioLayerRef.current?.bringToFront()
   }, [risk, selectedCellId])
 
@@ -145,17 +180,34 @@ export function RiskMap({ barrios, risk, reports, selectedCellId, onSelectCell }
     }
     for (const report of reports) {
       const center = centers.get(report.cell_id)
-      if (!center || report.result === 'sin_evento') continue
+      if (!center || report.label === 'ninguno') continue
       const icon = L.divIcon({
-        className: `report-pin result-${report.result}`,
-        html: '<span>!</span>',
-        iconSize: [26, 26],
+        className: `report-pin pin-${report.label}`,
+        html: eventIconHtml(report.label),
+        iconSize: [30, 30],
       })
       L.marker(center, { icon, title: `${LABEL_TEXT[report.label]} en ${report.barrio}` })
         .bindPopup(reportPopup(report), { maxWidth: 260 })
         .addTo(group)
     }
   }, [reports, risk])
+
+  useEffect(() => {
+    layersRef.current = layers
+    const map = mapRef.current
+    if (!map) return
+    toggle(map, cellLayerRef.current, layers.cells)
+    toggle(map, reportLayerRef.current, layers.reports)
+    toggle(map, barrioLayerRef.current, layers.barrios)
+    barrioLayerRef.current?.bringToFront()
+  }, [layers])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !focus) return
+    const bounds = cellCentersRef.current.get(focus.cellId)
+    if (bounds) map.flyToBounds(bounds, { maxZoom: 18, duration: 0.8 })
+  }, [focus])
 
   return <div ref={containerRef} className="map" role="region" aria-label="Mapa de riesgo" />
 }
