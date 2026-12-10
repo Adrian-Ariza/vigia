@@ -11,6 +11,7 @@ from PIL import Image
 
 from vigia.api.app import Settings, create_app, format_confidence
 from vigia.api.forecast import FORECAST_DAYS, PAST_DAYS, RainSeries, parse_forecast
+from vigia.api.reports import SCHEMA
 from vigia.api.service import RiskService, trigger_features
 from vigia.models.trigger import FEATURES as TRIGGER_FEATURES
 from vigia.photo.classifier import Classification
@@ -99,20 +100,28 @@ def data_dir(tmp_path: Path) -> Path:
 
 class FakeClassifier:
     def __init__(self) -> None:
-        self.next = Classification("derrumbe", 0.9, "grave", {})
+        self.next = Classification("derrumbe", 0.9, "grave", {"derrumbe": 0.9})
 
     def classify_image(self, image: Image.Image) -> Classification:
         return self.next
 
 
-def _make_client(data_dir: Path, token: str | None = None) -> tuple[TestClient, FakeClassifier]:
+ADMIN_TOKEN = "admin-token-de-prueba-123"
+ADMIN = {"Authorization": f"Bearer {ADMIN_TOKEN}"}
+
+
+def _make_client(
+    data_dir: Path, token: str | None = None, admin_token: str | None = ADMIN_TOKEN
+) -> tuple[TestClient, FakeClassifier]:
     service = RiskService(data_dir, FakeForecast(_series()))
     classifier = FakeClassifier()
     app = create_app(
         service=service,
         data_dir=data_dir,
         classifier=classifier,
-        settings=Settings(reports_token=token, bot_username="vigia_demo_bot"),
+        settings=Settings(
+            reports_token=token, bot_username="vigia_demo_bot", admin_token=admin_token
+        ),
     )
     return TestClient(app), classifier
 
@@ -227,7 +236,10 @@ def test_event_on_dry_day_is_unexpected_and_updates_map(data_dir: Path) -> None:
 
 def test_event_matching_simulated_scenario_is_confirmed(data_dir: Path) -> None:
     client, _ = _make_client(data_dir)
-    assert client.put("/api/scenario", json={"extra_rain_mm": 250}).status_code == 200
+    assert (
+        client.put("/api/admin/scenario", json={"extra_rain_mm": 250}, headers=ADMIN).status_code
+        == 200
+    )
     body = _post_report(client, lat="7.3705", lon="-72.6515").json()
     assert body["report"]["result"] == "confirmado"
     assert "escenario simulado" in body["message"]
@@ -316,3 +328,129 @@ def test_bot_qr_code(client: TestClient) -> None:
 def test_confidence_never_shows_certainty() -> None:
     assert format_confidence(0.9998) == ">99 %"
     assert format_confidence(0.84) == "84 %"
+
+
+def _report_as(client: TestClient, classifier: FakeClassifier, result: Classification) -> int:
+    classifier.next = result
+    return int(_post_report(client).json()["report"]["id"])
+
+
+def test_suspicious_reports_are_hidden_from_the_public_api(data_dir: Path) -> None:
+    client, classifier = _make_client(data_dir)
+    no_event = _report_as(client, classifier, Classification("ninguno", 0.9, None, {}))
+    doubtful = _report_as(client, classifier, Classification("derrumbe", 0.4, "leve", {}))
+    reliable = _report_as(client, classifier, Classification("derrumbe", 0.9, "grave", {}))
+
+    listed = [r["id"] for r in client.get("/api/reports").json()["reports"]]
+    assert listed == [reliable]
+    assert client.get(f"/api/reports/{no_event}/photo").status_code == 404
+    assert client.get(f"/api/reports/{doubtful}/photo").status_code == 404
+    assert client.get(f"/api/reports/{reliable}/photo").status_code == 200
+    public = client.get("/api/reports").json()["reports"][0]
+    assert "lat" not in public and "scores" not in public
+
+
+def test_flood_message_agrees_in_gender(data_dir: Path) -> None:
+    client, classifier = _make_client(data_dir)
+    classifier.next = Classification("inundacion", 0.9, "leve", {})
+    assert "Inundación detectada en Santa Marta" in _post_report(client).json()["message"]
+
+
+def test_fire_report_is_public_but_does_not_change_landslide_risk(data_dir: Path) -> None:
+    client, classifier = _make_client(data_dir)
+    classifier.next = Classification("incendio", 0.92, "grave", {})
+    body = _post_report(client).json()
+    assert body["report"]["result"] == "reportado"
+    assert "no incendios" in body["message"]
+    assert [r["label"] for r in client.get("/api/reports").json()["reports"]] == ["incendio"]
+    cells = _risk_by_cell(client)
+    assert not any(c["reported_event"] or c["raised_by_report"] for c in cells.values())
+
+
+def test_admin_api_is_disabled_without_a_configured_token(data_dir: Path) -> None:
+    client, _ = _make_client(data_dir, admin_token=None)
+    assert client.get("/api/admin/reports", headers=ADMIN).status_code == 503
+
+
+def test_admin_token_must_be_long_enough() -> None:
+    with pytest.raises(ValueError):
+        Settings(reports_token=None, bot_username=None, admin_token="corto")
+
+
+def test_admin_api_rejects_missing_or_wrong_tokens(client: TestClient) -> None:
+    assert client.get("/api/admin/reports").status_code == 401
+    wrong = {"Authorization": "Bearer otro-token-cualquiera-xyz"}
+    assert client.get("/api/admin/reports", headers=wrong).status_code == 401
+    basic = {"Authorization": f"Basic {ADMIN_TOKEN}"}
+    assert client.get("/api/admin/reports", headers=basic).status_code == 401
+    assert client.get("/api/admin/session", headers=ADMIN).status_code == 204
+
+
+def test_repeated_wrong_admin_tokens_are_rate_limited(client: TestClient) -> None:
+    wrong = {"Authorization": "Bearer otro-token-cualquiera-xyz"}
+    codes = [client.get("/api/admin/session", headers=wrong).status_code for _ in range(11)]
+    assert codes[:10] == [401] * 10
+    assert codes[10] == 429
+
+
+def test_admin_sees_every_report_with_trust_and_scores(data_dir: Path) -> None:
+    client, classifier = _make_client(data_dir)
+    suspicious = _report_as(
+        client, classifier, Classification("ninguno", 0.8, None, {"ninguno": 0.8})
+    )
+    reliable = _report_as(client, classifier, Classification("derrumbe", 0.9, "grave", {}))
+
+    body = client.get("/api/admin/reports", headers=ADMIN).json()
+    assert body["counts"] == {"total": 2, "confiable": 1, "sospechoso": 1}
+    by_id = {r["id"]: r for r in body["reports"]}
+    assert by_id[suspicious]["trust"] == "sospechoso"
+    assert by_id[suspicious]["suspicion_reason"]
+    assert by_id[suspicious]["scores"] == {"ninguno": 0.8}
+    assert by_id[reliable]["trust"] == "confiable"
+    only = client.get("/api/admin/reports", params={"trust": "sospechoso"}, headers=ADMIN)
+    assert [r["id"] for r in only.json()["reports"]] == [suspicious]
+
+    photo = client.get(by_id[suspicious]["photo_url"], headers=ADMIN)
+    assert photo.status_code == 200
+    assert client.get(by_id[suspicious]["photo_url"]).status_code == 401
+
+
+def test_only_the_admin_can_delete_and_only_suspicious_reports(data_dir: Path) -> None:
+    client, classifier = _make_client(data_dir)
+    suspicious = _report_as(client, classifier, Classification("ninguno", 0.8, None, {}))
+    reliable = _report_as(client, classifier, Classification("derrumbe", 0.9, "grave", {}))
+    photos = data_dir / "reports" / "photos"
+    assert (photos / f"report-{suspicious}.jpg").exists()
+
+    assert client.delete(f"/api/admin/reports/{suspicious}").status_code == 401
+    assert client.delete(f"/api/reports/{suspicious}").status_code == 405
+    assert client.delete(f"/api/admin/reports/{reliable}", headers=ADMIN).status_code == 409
+    assert client.delete(f"/api/admin/reports/{suspicious}", headers=ADMIN).status_code == 204
+    assert client.delete(f"/api/admin/reports/{suspicious}", headers=ADMIN).status_code == 404
+
+    remaining = client.get("/api/admin/reports", headers=ADMIN).json()["reports"]
+    assert [r["id"] for r in remaining] == [reliable]
+    assert not (photos / f"report-{suspicious}.jpg").exists()
+    assert client.get(f"/api/admin/reports/{suspicious}/photo", headers=ADMIN).status_code == 404
+    assert _risk_by_cell(client)["c-2"]["reported_event"] is True  # reliable one stays
+
+
+def test_existing_report_database_gains_the_scores_column(data_dir: Path) -> None:
+    import sqlite3
+
+    db = data_dir / "reports" / "reports.sqlite3"
+    db.parent.mkdir(parents=True)
+    old_schema = SCHEMA.replace(",\n    scores TEXT NOT NULL DEFAULT '{}'", "")
+    assert "scores" not in old_schema
+    with sqlite3.connect(db) as connection:
+        connection.execute(old_schema)
+    client, _ = _make_client(data_dir)
+    assert _post_report(client).status_code == 201
+
+
+def test_only_the_admin_changes_the_shared_scenario(client: TestClient) -> None:
+    assert client.put("/api/scenario", json={"extra_rain_mm": 250}).status_code == 405
+    assert client.put("/api/admin/scenario", json={"extra_rain_mm": 250}).status_code == 401
+    updated = client.put("/api/admin/scenario", json={"extra_rain_mm": 250}, headers=ADMIN)
+    assert updated.json()["extra_rain_mm"] == 250
+    assert client.get("/api/scenario").json()["extra_rain_mm"] == 250

@@ -1,7 +1,13 @@
-"""Citizen reports: storage, comparison with the predicted risk and the map adjustment rule."""
+"""Citizen reports: storage, comparison with the predicted risk and the map adjustment rule.
+
+A report is reliable when the photo shows an event with enough confidence; otherwise it is
+suspicious (no event in the photo, or a doubtful one). Only reliable reports are public and
+change the map; suspicious ones are kept for the administrator to review and delete.
+"""
 
 import datetime as dt
 import io
+import json
 import sqlite3
 import threading
 from dataclasses import asdict, dataclass
@@ -12,7 +18,16 @@ from PIL import Image
 
 from vigia.models.risk import LEVELS, Level
 
-ReportResult = Literal["confirmado", "no_prevista", "sin_evento", "dudosa"]
+ReportResult = Literal["confirmado", "no_prevista", "reportado", "sin_evento", "dudosa"]
+Trust = Literal["confiable", "sospechoso"]
+
+RELIABLE_RESULTS: frozenset[str] = frozenset({"confirmado", "no_prevista", "reportado"})
+# The map shows landslide risk. Fires are shown as reports, but do not change that risk.
+LANDSLIDE_RELATED_LABELS: frozenset[str] = frozenset({"derrumbe", "inundacion"})
+SUSPICION_REASON = {
+    "sin_evento": "La foto no muestra un derrumbe, una inundación ni un incendio",
+    "dudosa": "El clasificador no está seguro de lo que muestra la foto",
+}
 
 MIN_CONFIDENCE = 0.6
 REPORT_TTL = dt.timedelta(hours=72)
@@ -35,9 +50,11 @@ CREATE TABLE IF NOT EXISTS reports (
     scenario_extra_rain_mm REAL NOT NULL,
     scenario_month_rain_mm REAL,
     source TEXT NOT NULL,
-    photo TEXT NOT NULL
+    photo TEXT NOT NULL,
+    scores TEXT NOT NULL DEFAULT '{}'
 )
 """
+MIGRATIONS = {"scores": "ALTER TABLE reports ADD COLUMN scores TEXT NOT NULL DEFAULT '{}'"}
 
 
 @dataclass(frozen=True)
@@ -57,15 +74,35 @@ class Report:
     scenario_month_rain_mm: float | None
     source: str
     photo: str
+    scores: str = "{}"
+
+    @property
+    def reliable(self) -> bool:
+        return self.result in RELIABLE_RESULTS
+
+    @property
+    def trust(self) -> Trust:
+        return "confiable" if self.reliable else "sospechoso"
 
     @property
     def marks_map(self) -> bool:
-        return self.result in ("confirmado", "no_prevista")
+        """Reliable landslide or flood reports change the landslide risk around them."""
+        return self.reliable and self.label in LANDSLIDE_RELATED_LABELS
 
     def public(self) -> dict[str, Any]:
         data = asdict(self)
-        data.pop("photo")
+        for private in ("photo", "scores", "lat", "lon"):
+            data.pop(private)
         data["photo_url"] = f"/api/reports/{self.id}/photo"
+        return data
+
+    def admin(self) -> dict[str, Any]:
+        data = asdict(self)
+        data.pop("photo")
+        data["scores"] = json.loads(self.scores or "{}")
+        data["trust"] = self.trust
+        data["suspicion_reason"] = SUSPICION_REASON.get(self.result)
+        data["photo_url"] = f"/api/admin/reports/{self.id}/photo"
         return data
 
 
@@ -74,6 +111,8 @@ def compare(label: str, confidence: float, predicted: Level, is_event: bool) -> 
         return "sin_evento"
     if confidence < MIN_CONFIDENCE:
         return "dudosa"
+    if label not in LANDSLIDE_RELATED_LABELS:
+        return "reportado"  # the landslide model says nothing about fires
     return "confirmado" if predicted in ("medio", "alto") else "no_prevista"
 
 
@@ -99,6 +138,10 @@ class ReportStore:
         self._connection = sqlite3.connect(db_path, check_same_thread=False)
         self._connection.row_factory = sqlite3.Row
         self._connection.execute(SCHEMA)
+        columns = {row[1] for row in self._connection.execute("PRAGMA table_info(reports)")}
+        for column, statement in MIGRATIONS.items():
+            if column not in columns:
+                self._connection.execute(statement)
         self._connection.commit()
         self._lock = threading.Lock()
         self.photo_dir = photo_dir
@@ -109,11 +152,11 @@ class ReportStore:
             cursor = self._connection.execute(
                 """INSERT INTO reports (created_at, barrio_id, cell_id, lat, lon, label, confidence,
                    severity, predicted_level, result, scenario_extra_rain_mm,
-                   scenario_month_rain_mm, source, photo)
+                   scenario_month_rain_mm, source, photo, scores)
                    VALUES (:created_at, :barrio_id, :cell_id, :lat, :lon, :label, :confidence,
                    :severity, :predicted_level, :result, :scenario_extra_rain_mm,
-                   :scenario_month_rain_mm, :source, '')""",
-                {"created_at": created_at, **fields},
+                   :scenario_month_rain_mm, :source, '', :scores)""",
+                {"created_at": created_at, "scores": "{}", **fields},
             )
             report_id = int(cursor.lastrowid or 0)
             photo = save_photo(image, self.photo_dir, f"report-{report_id}")
@@ -132,11 +175,35 @@ class ReportStore:
             ).fetchone()
         return Report(**dict(row)) if row else None
 
-    def recent(self, since_id: int = 0, now: dt.datetime | None = None) -> list[Report]:
+    def recent(
+        self, since_id: int = 0, now: dt.datetime | None = None, reliable_only: bool = True
+    ) -> list[Report]:
+        """Reports of the last `REPORT_TTL`; only reliable ones unless asked otherwise."""
         cutoff = (now or dt.datetime.now(dt.UTC)) - REPORT_TTL
         with self._lock:
             rows = self._connection.execute(
                 "SELECT * FROM reports WHERE id > ? AND created_at >= ? ORDER BY id",
                 (since_id, cutoff.isoformat(timespec="seconds")),
             ).fetchall()
-        return [Report(**dict(row)) for row in rows]
+        reports = [Report(**dict(row)) for row in rows]
+        return [r for r in reports if r.reliable] if reliable_only else reports
+
+    def all(self, trust: Trust | None = None) -> list[Report]:
+        """Every stored report, newest first, for the administrator."""
+        with self._lock:
+            rows = self._connection.execute("SELECT * FROM reports ORDER BY id DESC").fetchall()
+        reports = [Report(**dict(row)) for row in rows]
+        return [r for r in reports if trust is None or r.trust == trust]
+
+    def delete(self, report_id: int) -> bool:
+        with self._lock:
+            row = self._connection.execute(
+                "SELECT photo FROM reports WHERE id = ?", (report_id,)
+            ).fetchone()
+            if row is None:
+                return False
+            self._connection.execute("DELETE FROM reports WHERE id = ?", (report_id,))
+            self._connection.commit()
+        if row["photo"]:
+            (self.photo_dir / row["photo"]).unlink(missing_ok=True)
+        return True
