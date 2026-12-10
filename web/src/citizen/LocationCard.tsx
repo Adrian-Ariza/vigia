@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Position } from 'geojson'
-import type { RiskResponse } from '../api'
+import type { Level, RiskResponse } from '../api'
 
 const STORAGE_KEY = 'vigia.lastHighRiskLocation'
 const SAVE_EVERY = 60_000
 const EXPIRES_AFTER = 24 * 60 * 60_000
+const DEMO_LEVELS: Level[] = ['bajo', 'medio', 'alto']
 
 export interface MapPosition {
   lat: number
   lng: number
   accuracy: number
   timestamp: number
+  simulated?: boolean
 }
 
 function insideRing({ lat, lng }: MapPosition, ring: Position[]): boolean {
@@ -39,24 +41,44 @@ function loadLastPosition(): MapPosition | null {
 
 interface Props {
   risk: RiskResponse | null
+  demonstrationRisk: RiskResponse | null
+  onDemonstrateRain: () => void
   onPosition: (position: MapPosition | null) => void
   onCenter: () => void
   onTracking: (tracking: boolean) => void
 }
 
-export function LocationCard({ risk, onPosition, onCenter, onTracking }: Props) {
+export function LocationCard({
+  risk, demonstrationRisk, onDemonstrateRain, onPosition, onCenter, onTracking,
+}: Props) {
   const [enabled, setEnabled] = useState(false)
   const [remember, setRemember] = useState(false)
   const [position, setPosition] = useState<MapPosition | null>(null)
   const [last, setLast] = useState(loadLastPosition)
+  const [demoLast, setDemoLast] = useState<MapPosition | null>(null)
+  const [rememberDemo, setRememberDemo] = useState(true)
   const [error, setError] = useState('')
   const [shareError, setShareError] = useState('')
   const centerNext = useRef(false)
-  const cell = position && risk?.cells.features.find((feature) => {
+  const demo = position?.simulated === true
+  const evaluatedRisk = demo ? demonstrationRisk : risk
+  const cell = position && evaluatedRisk?.cells.features.find((feature) => {
     const [boundary, ...holes] = feature.geometry.coordinates
     return insideRing(position, boundary) && !holes.some((ring) => insideRing(position, ring))
   })
   const level = cell?.properties.risk_level
+  const checkpoint = demo ? demoLast : last
+  const demoCells = DEMO_LEVELS.map((riskLevel) =>
+    demonstrationRisk?.cells.features.find((feature) => feature.properties.risk_level === riskLevel),
+  )
+
+  useEffect(() => {
+    if (!demo) return
+    const timer = setInterval(() => {
+      setPosition((point) => point?.simulated ? { ...point, timestamp: Date.now() } : point)
+    }, SAVE_EVERY)
+    return () => clearInterval(timer)
+  }, [demo])
 
   useEffect(() => {
     if (!enabled) return
@@ -102,8 +124,12 @@ export function LocationCard({ risk, onPosition, onCenter, onTracking }: Props) 
   }, [last])
 
   useEffect(() => {
-    if (!enabled || !remember || level !== 'alto' || !position || error || position.accuracy > 100) return
-    if (Date.now() - position.timestamp >= SAVE_EVERY || (last && position.timestamp - last.timestamp < SAVE_EVERY)) return
+    if (!(demo ? rememberDemo : enabled && remember) || level !== 'alto' || !position || error || position.accuracy > 100) return
+    if (Date.now() - position.timestamp >= SAVE_EVERY || (checkpoint && position.timestamp - checkpoint.timestamp < SAVE_EVERY)) return
+    if (demo) {
+      setDemoLast(position)
+      return
+    }
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(position))
       setLast(position)
@@ -111,14 +137,28 @@ export function LocationCard({ risk, onPosition, onCenter, onTracking }: Props) 
       setRemember(false)
       setShareError('El navegador bloqueó el almacenamiento de la ubicación.')
     }
-  }, [enabled, remember, level, position, last, error])
+  }, [demo, enabled, remember, rememberDemo, level, position, checkpoint, error])
+
+  function simulate(feature: RiskResponse['cells']['features'][number]) {
+    const ring = feature.geometry.coordinates[0].slice(0, -1)
+    const [lng, lat] = ring.reduce(([x, y], [longitude, latitude]) =>
+      [x + longitude / ring.length, y + latitude / ring.length], [0, 0])
+    const point = { lat, lng, accuracy: 5, timestamp: Date.now(), simulated: true }
+    stop()
+    setDemoLast(null)
+    setRememberDemo(true)
+    setPosition(point)
+    onPosition(point)
+    onCenter()
+  }
 
   function locate() {
+    if (demo) stop()
     if (!navigator.geolocation) {
       setError('La ubicación requiere un navegador compatible y una conexión HTTPS o localhost.')
       return
     }
-    if (position && !error) {
+    if (!demo && position && !error) {
       onCenter()
       return
     }
@@ -130,6 +170,7 @@ export function LocationCard({ risk, onPosition, onCenter, onTracking }: Props) 
   function stop() {
     setEnabled(false)
     setRemember(false)
+    setDemoLast(null)
     onTracking(false)
     setPosition(null)
     onPosition(null)
@@ -168,13 +209,28 @@ export function LocationCard({ risk, onPosition, onCenter, onTracking }: Props) 
         <button className="button primary" type="button" onClick={locate}>Mostrar mi ubicación</button>
         {enabled && <button className="button" type="button" onClick={stop}>Detener ubicación</button>}
       </div>
+      <details className="location-demo">
+        <summary>Simular ubicación</summary>
+        <p className="muted small">Prueba el aviso y el checkpoint con una cuadra del mapa. El punto es ficticio y el checkpoint de prueba se guarda solo en esta pestaña.</p>
+        <div className="location-actions">
+          {DEMO_LEVELS.map((riskLevel, index) => {
+            const target = demoCells[index]
+            return <button className="button" key={riskLevel} type="button" disabled={!target} onClick={() => target && simulate(target)}>Probar riesgo {riskLevel}</button>
+          })}
+          {demo && <button className="button" type="button" onClick={stop}>Salir de la prueba</button>}
+        </div>
+        {demonstrationRisk && !demoCells[2] && (
+          <button className="button" type="button" onClick={onDemonstrateRain}>Simular lluvia para habilitar riesgo alto</button>
+        )}
+      </details>
       {enabled && !position && !error && <p className="small" role="status">Buscando tu ubicación…</p>}
       {error && <p className="small" role="status">{error}</p>}
-      {enabled && position && !error && (
+      {(enabled || demo) && position && !error && (
         <p className={`location-status location-${level ?? 'unknown'}`} role={level === 'alto' ? 'alert' : 'status'}>
-          {!risk ? 'Evaluando el riesgo real…'
+          {demo && <strong>Ubicación simulada · </strong>}
+          {!evaluatedRisk ? 'Evaluando el riesgo…'
             : position.accuracy > 100 ? 'La ubicación tiene poca precisión para evaluar tu cuadra.'
-            : level === 'alto' ? 'Riesgo alto de deslizamiento en tu ubicación estimada. Si hay una emergencia, llama al 123.'
+            : level === 'alto' ? demo ? 'Riesgo alto de deslizamiento en la cuadra de prueba.' : 'Riesgo alto de deslizamiento en tu ubicación estimada. Si hay una emergencia, llama al 123.'
             : level === 'medio' ? 'Riesgo medio de deslizamiento en tu ubicación estimada.'
             : level === 'bajo' ? 'Riesgo bajo de deslizamiento en tu ubicación estimada.'
             : 'Tu ubicación estimada está fuera de las celdas evaluadas.'}
@@ -186,14 +242,27 @@ export function LocationCard({ risk, onPosition, onCenter, onTracking }: Props) 
           Guardar mi última ubicación en riesgo alto
         </label>
       )}
-      {(enabled || last) && <p className="muted small">Se actualiza como máximo una vez por minuto con el mapa abierto. Se guarda durante 24 horas en este navegador. Tú decides si la compartes.</p>}
-      {last && (
+      {demo && (
+        <label className="location-consent">
+          <input type="checkbox" checked={rememberDemo} onChange={(event) => setRememberDemo(event.target.checked)} />
+          Guardar checkpoint de prueba en riesgo alto
+        </label>
+      )}
+      {checkpoint && (
+        <p className="small" role="status">
+          <strong>{demo ? 'Checkpoint de prueba guardado' : 'Última ubicación guardada'}</strong>
+          {' · '}{new Date(checkpoint.timestamp).toLocaleTimeString('es-CO')}
+          {demo && <><br />{checkpoint.lat.toFixed(5)}, {checkpoint.lng.toFixed(5)}</>}
+        </p>
+      )}
+      {!demo && (enabled || last) && <p className="muted small">Se actualiza como máximo una vez por minuto con el mapa abierto. Se guarda durante 24 horas en este navegador. Tú decides si la compartes.</p>}
+      {last && !demo && (
         <div className="location-actions">
           <button className="button" type="button" onClick={() => void share()}>Compartir ubicación guardada</button>
           <button className="button" type="button" onClick={clearLast}>Borrar</button>
         </div>
       )}
-      {shareError && <p className="small" role="status">{shareError}</p>}
+      {shareError && !demo && <p className="small" role="status">{shareError}</p>}
     </section>
   )
 }

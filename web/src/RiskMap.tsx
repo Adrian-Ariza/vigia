@@ -245,10 +245,11 @@ export function RiskMap({
     const map = mapRef.current
     if (!map || !position) return
     const point: L.LatLngTuple = [position.lat, position.lng]
+    const locationColor = position.simulated ? '#7c3aed' : '#2563eb'
     const location = L.layerGroup([
-      L.circle(point, { radius: position.accuracy, color: '#2563eb', weight: 1, fillOpacity: 0.13, interactive: false }),
-      L.circleMarker(point, { radius: 8, color: '#fff', weight: 3, fillColor: '#2563eb', fillOpacity: 1 })
-        .bindTooltip('Tu ubicación estimada'),
+      L.circle(point, { radius: position.accuracy, color: locationColor, weight: 1, fillOpacity: 0.13, interactive: false }),
+      L.circleMarker(point, { radius: 8, color: '#fff', weight: 3, fillColor: locationColor, fillOpacity: 1 })
+        .bindTooltip(position.simulated ? 'Ubicación simulada' : 'Tu ubicación estimada', { permanent: position.simulated }),
     ]).addTo(map)
     if (lastLocationFocus.current !== locationFocus) {
       lastLocationFocus.current = locationFocus

@@ -428,3 +428,7 @@
 .location-alto { border-color: #e5484d; font-weight: 700; }
 .location-medio { border-color: #e5a000; }
 .location-bajo { border-color: #2e7d4f; }
+
+.location-demo { margin-top: .7rem; }
+.location-demo summary { cursor: pointer; font-weight: 700; }
+.location-demo > .button { margin-top: .5rem; }

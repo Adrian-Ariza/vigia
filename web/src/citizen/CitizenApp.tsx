@@ -396,6 +396,11 @@ export default function CitizenApp() {
 
         <LocationCard
           risk={simulated ? realRisk : risk}
+          demonstrationRisk={risk}
+          onDemonstrateRain={() => {
+            setRainInput('80')
+            setSimulatedNowMm(80)
+          }}
           onPosition={setPosition}
           onCenter={centerLocation}
           onTracking={setTracking}
