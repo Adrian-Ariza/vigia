@@ -421,3 +421,10 @@
 .rain-simulator { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .rain-simulator label { width: 100%; }
 .rain-simulator input { width: 5.5rem; padding: .45rem; font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: .4rem; }
+
+.location-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
+.location-consent { display: flex; align-items: flex-start; gap: .45rem; margin-top: .65rem; font-size: .9rem; }
+.location-status { padding: .5rem .65rem; border-inline-start: 4px solid #64748b; margin: .65rem 0; }
+.location-alto { border-color: #e5484d; font-weight: 700; }
+.location-medio { border-color: #e5a000; }
+.location-bajo { border-color: #2e7d4f; }

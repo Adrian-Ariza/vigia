@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   fetchBarrios,
   fetchConfig,
@@ -25,6 +25,7 @@ import {
   timeAgo,
 } from '../labels'
 import { RiskMap, type MapLayers } from '../RiskMap'
+import { LocationCard, type MapPosition } from './LocationCard'
 
 const POLL_MS = 3000
 const RESYNC_EVERY = 10
@@ -71,6 +72,11 @@ export default function CitizenApp() {
   const [explanation, setExplanation] = useState<Explanation | null>(null)
   const [visibleEvents, setVisibleEvents] = useState<Set<EventLabel>>(initialEvents)
   const [layers, setLayers] = useState<MapLayers>({ cells: true, reports: true, barrios: true })
+  const [position, setPosition] = useState<MapPosition | null>(null)
+  const [locationFocus, setLocationFocus] = useState(0)
+  const [tracking, setTracking] = useState(false)
+  const [realRisk, setRealRisk] = useState<RiskResponse | null>(null)
+  const centerLocation = useCallback(() => setLocationFocus((value) => value + 1), [])
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -172,6 +178,15 @@ export default function CitizenApp() {
   )
   const simulated = Boolean(risk?.extra_24h_mm || risk?.extra_rain_mm || risk?.month_rain_mm != null)
   const weather = risk?.weather_24h
+
+  useEffect(() => {
+    if (!tracking || !simulated) return
+    const controller = new AbortController()
+    fetchRisk(REAL_FORECAST, controller.signal)
+      .then((data) => { if (!controller.signal.aborted) setRealRisk(data) })
+      .catch(() => { if (!controller.signal.aborted) setRealRisk(null) })
+    return () => controller.abort()
+  }, [tracking, simulated, weatherVersion, reportsVersion])
 
   function toggleEvent(label: EventLabel) {
     setVisibleEvents((current) => {
@@ -292,6 +307,8 @@ export default function CitizenApp() {
           onSelectCell={setSelectedCellId}
           layers={layers}
           focus={focus}
+          position={position}
+          locationFocus={locationFocus}
         />
         {simulated && (
           <div className="scenario-banner" role="status">
@@ -316,6 +333,13 @@ export default function CitizenApp() {
             {error}
           </p>
         )}
+
+        <LocationCard
+          risk={simulated ? realRisk : risk}
+          onPosition={setPosition}
+          onCenter={centerLocation}
+          onTracking={setTracking}
+        />
 
         {risk && (
           <section className="card weather">

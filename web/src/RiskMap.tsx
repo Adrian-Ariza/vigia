@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import L from 'leaflet'
+import type { MapPosition } from './citizen/LocationCard'
 import type { Barrios, Level, Report, RiskResponse } from './api'
 import { EVENT_PIN_URLS } from './eventIconPaths'
 import { formatConfidence, LABEL_TEXT, RESULT_TEXT } from './labels'
@@ -29,6 +30,8 @@ interface Props {
   selectedCellId: string | null
   onSelectCell: (cellId: string) => void
   layers?: MapLayers
+  position?: MapPosition | null
+  locationFocus?: number
   /** Changing the nonce flies the map to the cell, even if it is the same cell again. */
   focus?: { cellId: string; nonce: number } | null
 }
@@ -65,9 +68,12 @@ export function RiskMap({
   onSelectCell,
   layers = ALL_LAYERS,
   focus = null,
+  position = null,
+  locationFocus = 0,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<L.Map | null>(null)
+  const lastLocationFocus = useRef(0)
   const barrioLayerRef = useRef<L.GeoJSON | null>(null)
   const cellLayerRef = useRef<L.GeoJSON | null>(null)
   const reportLayerRef = useRef<L.LayerGroup | null>(null)
@@ -211,6 +217,22 @@ export function RiskMap({
     const bounds = cellCentersRef.current.get(focus.cellId)
     if (bounds) map.flyToBounds(bounds, { maxZoom: 18, duration: 0.8 })
   }, [focus])
+
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map || !position) return
+    const point: L.LatLngTuple = [position.lat, position.lng]
+    const location = L.layerGroup([
+      L.circle(point, { radius: position.accuracy, color: '#2563eb', weight: 1, fillOpacity: 0.13, interactive: false }),
+      L.circleMarker(point, { radius: 8, color: '#fff', weight: 3, fillColor: '#2563eb', fillOpacity: 1 })
+        .bindTooltip('Tu ubicación estimada'),
+    ]).addTo(map)
+    if (lastLocationFocus.current !== locationFocus) {
+      lastLocationFocus.current = locationFocus
+      map.flyTo(point, Math.max(17, map.getZoom()), { duration: 0.8 })
+    }
+    return () => { location.remove() }
+  }, [position, locationFocus])
 
   return <div ref={containerRef} className="map" role="region" aria-label="Mapa de riesgo" />
 }
