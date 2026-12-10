@@ -1,0 +1,96 @@
+{
+  "photos": 73,
+  "skipped": [],
+  "accuracy": 0.877,
+  "per_class": {
+    "derrumbe": {
+      "support": 13,
+      "recall": 1.0,
+      "precision": 0.619
+    },
+    "inundacion": {
+      "support": 17,
+      "recall": 0.941,
+      "precision": 0.941
+    },
+    "incendio": {
+      "support": 9,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "ninguno": {
+      "support": 34,
+      "recall": 0.765,
+      "precision": 1.0
+    }
+  },
+  "event_vs_none": {
+    "events_detected_as_some_event": "39/39",
+    "normal_photos_flagged_as_event": "8/34"
+  },
+  "confusion": {
+    "derrumbe->derrumbe": 13,
+    "incendio->incendio": 9,
+    "inundacion->derrumbe": 1,
+    "inundacion->inundacion": 16,
+    "ninguno->derrumbe": 7,
+    "ninguno->inundacion": 1,
+    "ninguno->ninguno": 26
+  },
+  "mistakes": [
+    {
+      "file": "inundacion/Aguas_Calientes2.JPG",
+      "truth": "inundacion",
+      "predicted": "derrumbe",
+      "confidence": 0.7754
+    },
+    {
+      "file": "ninguno/-selfie__15076638504_.jpg",
+      "truth": "ninguno",
+      "predicted": "derrumbe",
+      "confidence": 0.5069
+    },
+    {
+      "file": "derrumbe/Peru_-_Trekking_from_Santa_Teresa_006_-_Hidroelectrica_station__8296467021_.jpg",
+      "truth": "ninguno",
+      "predicted": "derrumbe",
+      "confidence": 0.933
+    },
+    {
+      "file": "derrumbe/Yungay_Memorial_Peru.JPG",
+      "truth": "ninguno",
+      "predicted": "derrumbe",
+      "confidence": 0.6142
+    },
+    {
+      "file": "derrumbe/Yungay__1980.jpg",
+      "truth": "ninguno",
+      "predicted": "derrumbe",
+      "confidence": 0.582
+    },
+    {
+      "file": "derrumbe/Bartolome_coast__Galapagos.jpg",
+      "truth": "ninguno",
+      "predicted": "derrumbe",
+      "confidence": 0.7725
+    },
+    {
+      "file": "incendio/Fire_Near_Cerro_Pach_n__2025_04_16-17_Pachon_Fire_06-CC_.jpg",
+      "truth": "ninguno",
+      "predicted": "derrumbe",
+      "confidence": 0.6834
+    },
+    {
+      "file": "incendio/Salto_Grande__r_o_Paine.JPG",
+      "truth": "ninguno",
+      "predicted": "derrumbe",
+      "confidence": 0.4538
+    },
+    {
+      "file": "inundacion/Merino_con_agricultores_del_comit__de_productores_de_Pl_tano-Tumbes__6881855456_",
+      "truth": "ninguno",
+      "predicted": "inundacion",
+      "confidence": 0.5706
+    }
+  ]
+}

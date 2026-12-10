@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+data/raw/
+data/processed/
+data/demo/forecast_snapshot.json
+web/node_modules/
+web/dist/
+.env
+data/reports/
+data/models/photo/clip_image_encoder.onnx

@@ -1,0 +1,318 @@
+import datetime as dt
+import io
+import json
+from pathlib import Path
+
+import numpy as np
+import pytest
+import xgboost as xgb
+from fastapi.testclient import TestClient
+from PIL import Image
+
+from vigia.api.app import Settings, create_app, format_confidence
+from vigia.api.forecast import FORECAST_DAYS, PAST_DAYS, RainSeries, parse_forecast
+from vigia.api.service import RiskService, trigger_features
+from vigia.models.trigger import FEATURES as TRIGGER_FEATURES
+from vigia.photo.classifier import Classification
+
+TODAY = dt.date(2026, 11, 20)
+
+
+def _series(daily_mm: float = 2.0) -> RainSeries:
+    days = PAST_DAYS + FORECAST_DAYS
+    dates = [TODAY - dt.timedelta(days=PAST_DAYS) + dt.timedelta(days=i) for i in range(days)]
+    return RainSeries(dates, [daily_mm] * days, TODAY, "test", "2026-11-20T00:00:00+00:00")
+
+
+class FakeForecast:
+    def __init__(self, series: RainSeries) -> None:
+        self.series = series
+
+    def get(self) -> RainSeries:
+        return self.series
+
+
+def _cell(cell_id: str, barrio: str, level: str, x: float) -> dict[str, object]:
+    return {
+        "type": "Feature",
+        "geometry": {
+            "type": "Polygon",
+            "coordinates": [
+                [[x, 7.37], [x + 0.001, 7.37], [x + 0.001, 7.371], [x, 7.371], [x, 7.37]]
+            ],
+        },
+        "properties": {
+            "cell_id": cell_id,
+            "barrio_id": barrio,
+            "susceptibility": 0.5,
+            "susceptibility_level": level,
+            "slope_deg": 25.0,
+            "elevation_m": 2400,
+            "terrain_factors": [
+                {"factor": "pendiente", "value": "25°", "contribution": 0.3},
+                {"factor": "altitud", "value": "2400 m", "contribution": 0.2},
+            ],
+        },
+    }
+
+
+@pytest.fixture
+def data_dir(tmp_path: Path) -> Path:
+    demo = tmp_path / "demo"
+    models = tmp_path / "models"
+    demo.mkdir()
+    models.mkdir()
+    cells = [
+        _cell("c-1", "santa-marta", "alto", -72.652),
+        _cell("c-2", "santa-marta", "bajo", -72.651),
+        _cell("c-3", "santa-marta", "bajo", -72.640),
+    ]
+    (demo / "cells.geojson").write_text(
+        json.dumps({"type": "FeatureCollection", "features": cells})
+    )
+    barrios = [
+        {
+            "type": "Feature",
+            "geometry": cells[0]["geometry"],
+            "properties": {
+                "barrio_id": "santa-marta",
+                "name": "Santa Marta",
+                "seed": [-72.6505, 7.3705],
+            },
+        }
+    ]
+    (demo / "barrios.geojson").write_text(
+        json.dumps({"type": "FeatureCollection", "features": barrios})
+    )
+
+    # A small model whose output rises with the 3-day window rainfall.
+    rng = np.random.default_rng(0)
+    X = rng.uniform(0, 200, size=(400, len(TRIGGER_FEATURES)))
+    y = (X[:, 0] > 100).astype(int)
+    model = xgb.XGBClassifier(n_estimators=20, max_depth=2).fit(X, y)
+    model.save_model(models / "trigger_xgb.json")
+    (models / "trigger_report.json").write_text(
+        json.dumps({"level_thresholds": {"medium": 0.4, "high": 0.8}})
+    )
+    return tmp_path
+
+
+class FakeClassifier:
+    def __init__(self) -> None:
+        self.next = Classification("derrumbe", 0.9, "grave", {})
+
+    def classify_image(self, image: Image.Image) -> Classification:
+        return self.next
+
+
+def _make_client(data_dir: Path, token: str | None = None) -> tuple[TestClient, FakeClassifier]:
+    service = RiskService(data_dir, FakeForecast(_series()))
+    classifier = FakeClassifier()
+    app = create_app(
+        service=service,
+        data_dir=data_dir,
+        classifier=classifier,
+        settings=Settings(reports_token=token, bot_username="vigia_demo_bot"),
+    )
+    return TestClient(app), classifier
+
+
+@pytest.fixture
+def client(data_dir: Path) -> TestClient:
+    return _make_client(data_dir)[0]
+
+
+def test_health_reports_cells(client: TestClient) -> None:
+    assert client.get("/api/health").json() == {"status": "ok", "cells": 3}
+
+
+def test_dry_forecast_keeps_every_cell_low(client: TestClient) -> None:
+    body = client.get("/api/risk").json()
+    assert body["trigger"]["level"] == "bajo"
+    assert {f["properties"]["risk_level"] for f in body["cells"]["features"]} == {"bajo"}
+
+
+def test_heavy_simulated_rain_raises_risk_where_terrain_is_susceptible(client: TestClient) -> None:
+    body = client.get("/api/risk", params={"extra_rain_mm": 250}).json()
+    risk = {
+        f["properties"]["cell_id"]: f["properties"]["risk_level"] for f in body["cells"]["features"]
+    }
+    assert body["trigger"]["level"] == "alto"
+    assert risk == {"c-1": "alto", "c-2": "medio", "c-3": "medio"}
+
+
+def test_simulation_rejects_out_of_range_rain(client: TestClient) -> None:
+    assert client.get("/api/risk", params={"extra_rain_mm": -1}).status_code == 422
+    assert client.get("/api/risk", params={"month_rain_mm": 10_000}).status_code == 422
+
+
+def test_explanation_names_barrio_and_reasons(client: TestClient) -> None:
+    body = client.get("/api/cells/c-1/explanation", params={"extra_rain_mm": 250}).json()
+    assert body["barrio"] == "Santa Marta"
+    assert body["risk_level"] == "alto"
+    assert "pendiente (25°)" in body["explanation"]
+
+
+def test_unknown_cell_returns_404(client: TestClient) -> None:
+    assert client.get("/api/cells/nope/explanation").status_code == 404
+
+
+def test_extra_rain_is_spread_over_the_window() -> None:
+    base = trigger_features(_series(), 0)
+    more = trigger_features(_series(), 90)
+    assert more["rain_window_mm"] == pytest.approx(base["rain_window_mm"] + 90)
+    assert more["rain_window_max_mm"] == pytest.approx(base["rain_window_max_mm"] + 30)
+    assert more["rain_prev_30d_mm"] == base["rain_prev_30d_mm"]
+
+
+def test_month_rain_overrides_antecedent_rain_proportionally() -> None:
+    features = trigger_features(_series(), 0, month_rain_mm=300)
+    assert features["rain_prev_30d_mm"] == 300
+    assert features["rain_prev_7d_mm"] == pytest.approx(70)
+    assert features["rain_prev_3d_mm"] == pytest.approx(30)
+
+
+def test_parse_forecast_marks_today_as_first_forecast_day() -> None:
+    days = PAST_DAYS + FORECAST_DAYS
+    times = [(TODAY - dt.timedelta(days=PAST_DAYS - i)).isoformat() for i in range(days)]
+    payload = {"daily": {"time": times, "precipitation_sum": [1.0] * (days - 1) + [None]}}
+    series = parse_forecast(payload, "open-meteo", "now")
+    assert series.today == TODAY
+    assert series.precipitation_mm[-1] == 0.0
+
+
+def test_parse_forecast_rejects_short_payload() -> None:
+    with pytest.raises(ValueError):
+        parse_forecast({"daily": {"time": ["2026-11-20"], "precipitation_sum": [1.0]}}, "x", "y")
+
+
+def _jpeg(exif_gps: bool = False) -> bytes:
+    image = Image.new("RGB", (64, 48), (120, 90, 60))
+    buffer = io.BytesIO()
+    if exif_gps:
+        exif = Image.Exif()
+        exif[0x8825] = {1: "N", 2: (7.0, 22.0, 30.0)}  # GPSInfo
+        image.save(buffer, format="JPEG", exif=exif)
+    else:
+        image.save(buffer, format="JPEG")
+    return buffer.getvalue()
+
+
+def _post_report(client: TestClient, **form: str) -> object:
+    files = {"photo": ("foto.jpg", _jpeg(), "image/jpeg")}
+    return client.post("/api/reports", files=files, data=form or {"barrio_id": "santa-marta"})
+
+
+def _risk_by_cell(client: TestClient) -> dict[str, dict[str, object]]:
+    body = client.get("/api/risk").json()
+    return {f["properties"]["cell_id"]: f["properties"] for f in body["cells"]["features"]}
+
+
+def test_event_on_dry_day_is_unexpected_and_updates_map(data_dir: Path) -> None:
+    client, _ = _make_client(data_dir)
+    response = _post_report(client)
+    assert response.status_code == 201
+    body = response.json()
+    assert body["report"]["result"] == "no_prevista"
+    assert body["report"]["cell_id"] == "c-2"  # cell nearest the barrio reference point
+    assert "Alerta no prevista" in body["message"]
+
+    cells = _risk_by_cell(client)
+    assert cells["c-2"]["reported_event"] is True
+    assert cells["c-2"]["risk_level"] == "alto"
+    assert cells["c-1"]["raised_by_report"] is True
+    assert cells["c-1"]["risk_level"] == "medio"  # model said bajo, one level up
+    assert cells["c-3"]["risk_level"] == "bajo"  # more than 200 m away
+
+
+def test_event_matching_simulated_scenario_is_confirmed(data_dir: Path) -> None:
+    client, _ = _make_client(data_dir)
+    assert client.put("/api/scenario", json={"extra_rain_mm": 250}).status_code == 200
+    body = _post_report(client, lat="7.3705", lon="-72.6515").json()
+    assert body["report"]["result"] == "confirmado"
+    assert "escenario simulado" in body["message"]
+
+
+def test_photo_without_event_does_not_touch_map(data_dir: Path) -> None:
+    client, classifier = _make_client(data_dir)
+    classifier.next = Classification("ninguno", 0.95, None, {})
+    body = _post_report(client).json()
+    assert body["report"]["result"] == "sin_evento"
+    assert not any(c["reported_event"] for c in _risk_by_cell(client).values())
+
+
+def test_low_confidence_event_asks_for_another_photo(data_dir: Path) -> None:
+    client, classifier = _make_client(data_dir)
+    classifier.next = Classification("derrumbe", 0.45, "leve", {})
+    body = _post_report(client).json()
+    assert body["report"]["result"] == "dudosa"
+    assert "otra" in body["message"]
+    assert not any(c["reported_event"] for c in _risk_by_cell(client).values())
+
+
+def test_token_is_required_when_configured(data_dir: Path) -> None:
+    client, _ = _make_client(data_dir, token="secreto")
+    assert _post_report(client).status_code == 401
+    files = {"photo": ("foto.jpg", _jpeg(), "image/jpeg")}
+    ok = client.post(
+        "/api/reports",
+        files=files,
+        data={"barrio_id": "santa-marta"},
+        headers={"X-Reports-Token": "secreto"},
+    )
+    assert ok.status_code == 201
+    assert ok.json()["report"]["source"] == "telegram"
+    assert client.get("/api/config").json()["web_reports_enabled"] is False
+
+
+def test_rejects_non_images_and_locations_outside_demo(client: TestClient) -> None:
+    bad = client.post(
+        "/api/reports",
+        files={"photo": ("x.jpg", b"not an image", "image/jpeg")},
+        data={"barrio_id": "santa-marta"},
+    )
+    assert bad.status_code == 422
+    assert _post_report(client, lat="4.6", lon="-74.08").status_code == 422
+    assert _post_report(client, barrio_id="no-existe").status_code == 422
+
+
+def test_web_uploads_are_rate_limited(client: TestClient) -> None:
+    codes = [_post_report(client).status_code for _ in range(6)]
+    assert codes[:5] == [201] * 5
+    assert codes[5] == 429
+
+
+def test_report_list_and_photo_without_metadata(client: TestClient) -> None:
+    files = {"photo": ("foto.jpg", _jpeg(exif_gps=True), "image/jpeg")}
+    created = client.post("/api/reports", files=files, data={"barrio_id": "santa-marta"}).json()
+    listing = client.get("/api/reports", params={"since_id": 0}).json()
+    assert listing["latest_id"] == created["report"]["id"]
+    assert listing["reports"][0]["barrio"] == "Santa Marta"
+    assert (
+        client.get("/api/reports", params={"since_id": listing["latest_id"]}).json()["reports"]
+        == []
+    )
+
+    photo = client.get(created["report"]["photo_url"])
+    assert photo.headers["content-type"] == "image/jpeg"
+    assert not Image.open(io.BytesIO(photo.content)).getexif()
+
+
+def test_explanation_mentions_nearby_report(data_dir: Path) -> None:
+    client, _ = _make_client(data_dir)
+    _post_report(client)
+    body = client.get("/api/cells/c-1/explanation").json()
+    assert body["raised_by_report"] is True
+    assert "reportado a menos de 200 m" in body["explanation"]
+
+
+def test_bot_qr_code(client: TestClient) -> None:
+    response = client.get("/api/bot-qr.svg")
+    assert response.status_code == 200
+    assert response.text.startswith("<svg")
+    assert 'xmlns="http://www.w3.org/2000/svg"' in response.text  # required for <img src>
+
+
+def test_confidence_never_shows_certainty() -> None:
+    assert format_confidence(0.9998) == ">99 %"
+    assert format_confidence(0.84) == "84 %"

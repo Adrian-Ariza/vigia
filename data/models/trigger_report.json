@@ -1,0 +1,109 @@
+{
+  "rows": {
+    "train": 356109,
+    "validation": 56979,
+    "test": 113892
+  },
+  "positive_rows": {
+    "train": 493,
+    "validation": 124,
+    "test": 392
+  },
+  "municipalities": 39,
+  "features": [
+    "rain_window_mm",
+    "rain_window_max_mm",
+    "rain_prev_3d_mm",
+    "rain_prev_7d_mm",
+    "rain_prev_15d_mm",
+    "rain_prev_30d_mm",
+    "month_sin",
+    "month_cos"
+  ],
+  "best_iteration": 116,
+  "models": {
+    "baseline_rain_window": {
+      "validation": {
+        "roc_auc": 0.7305,
+        "pr_auc": 0.006,
+        "positives": 124,
+        "total": 56979
+      },
+      "test": {
+        "roc_auc": 0.7368,
+        "pr_auc": 0.0092,
+        "positives": 392,
+        "total": 113892
+      },
+      "test_at_medium_or_above": {
+        "threshold": 40.6,
+        "flagged_share": 0.1052,
+        "precision": 0.0112,
+        "recall": 0.3418
+      },
+      "test_at_high": {
+        "threshold": 64.7,
+        "flagged_share": 0.0325,
+        "precision": 0.014,
+        "recall": 0.1327
+      }
+    },
+    "logistic": {
+      "validation": {
+        "roc_auc": 0.7178,
+        "pr_auc": 0.0046,
+        "positives": 124,
+        "total": 56979
+      },
+      "test": {
+        "roc_auc": 0.7409,
+        "pr_auc": 0.0087,
+        "positives": 392,
+        "total": 113892
+      },
+      "test_at_medium_or_above": {
+        "threshold": 0.703695,
+        "flagged_share": 0.1252,
+        "precision": 0.0114,
+        "recall": 0.4158
+      },
+      "test_at_high": {
+        "threshold": 0.799207,
+        "flagged_share": 0.0391,
+        "precision": 0.0121,
+        "recall": 0.1378
+      }
+    },
+    "xgboost": {
+      "validation": {
+        "roc_auc": 0.7368,
+        "pr_auc": 0.0061,
+        "positives": 124,
+        "total": 56979
+      },
+      "test": {
+        "roc_auc": 0.7392,
+        "pr_auc": 0.0101,
+        "positives": 392,
+        "total": 113892
+      },
+      "test_at_medium_or_above": {
+        "threshold": 0.676593,
+        "flagged_share": 0.1196,
+        "precision": 0.0112,
+        "recall": 0.3878
+      },
+      "test_at_high": {
+        "threshold": 0.738162,
+        "flagged_share": 0.0399,
+        "precision": 0.015,
+        "recall": 0.1735
+      }
+    }
+  },
+  "level_thresholds": {
+    "medium": 0.6765934228897095,
+    "high": 0.7381622195243835
+  },
+  "level_definition": "medio >= quantile 0.9, alto >= quantile 0.97 of XGBoost probability over validation days (2006-2009)"
+}

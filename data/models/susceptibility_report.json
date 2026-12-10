@@ -1,0 +1,43 @@
+{
+  "positives": 391,
+  "negatives": 3910,
+  "spatial_blocks": 45,
+  "block_size_deg": 0.25,
+  "folds": 5,
+  "features": [
+    "elevation_m",
+    "slope_deg",
+    "relief_m",
+    "curvature",
+    "aspect_sin",
+    "aspect_cos"
+  ],
+  "cross_validation": {
+    "baseline_slope": {
+      "roc_auc_mean": 0.567,
+      "roc_auc_std": 0.0534,
+      "pr_auc_mean": 0.1066,
+      "pr_auc_std": 0.0218,
+      "prevalence_mean": 0.0909
+    },
+    "logistic": {
+      "roc_auc_mean": 0.5943,
+      "roc_auc_std": 0.0912,
+      "pr_auc_mean": 0.119,
+      "pr_auc_std": 0.0319,
+      "prevalence_mean": 0.0909
+    },
+    "xgboost": {
+      "roc_auc_mean": 0.6643,
+      "roc_auc_std": 0.0532,
+      "pr_auc_mean": 0.1541,
+      "pr_auc_std": 0.0343,
+      "prevalence_mean": 0.0909
+    }
+  },
+  "level_thresholds": {
+    "medium": 0.3990401029586792,
+    "high": 0.6102122664451599
+  },
+  "level_definition": "medio >= percentile 70, alto >= percentile 90 of predicted probability over background (negative) points"
+}
