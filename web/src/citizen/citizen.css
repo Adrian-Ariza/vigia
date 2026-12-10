@@ -238,34 +238,6 @@
   margin-top: 6px;
 }
 
-.gauge {
-  width: 120px;
-  flex: none;
-}
-
-.gauge path {
-  fill: none;
-  stroke-width: 12;
-  stroke-linecap: round;
-  opacity: 0.25;
-}
-
-.gauge path.active {
-  opacity: 1;
-}
-
-.gauge-bajo {
-  stroke: var(--low);
-}
-
-.gauge-medio {
-  stroke: var(--mid);
-}
-
-.gauge-alto {
-  stroke: var(--high);
-}
-
 .barrio-list {
   list-style: none;
   padding: 0;
@@ -428,9 +400,6 @@
     padding: 10px 14px;
   }
 
-  .topbar nav a:not(.nav-cta) {
-    display: none;
-  }
 
   .bot-card {
     width: 130px;

@@ -7,7 +7,8 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: {
-        citizen: resolve(import.meta.dirname, 'index.html'),
+        home: resolve(import.meta.dirname, 'index.html'),
+        map: resolve(import.meta.dirname, 'mapa/index.html'),
         admin: resolve(import.meta.dirname, 'admin/index.html'),
       },
     },

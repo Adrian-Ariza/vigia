@@ -1,6 +1,48 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { postReport, type Barrios, type Level, type Report } from './api'
+import { BrandMark, UiIcon, type UiIconName } from './icons'
 import { LEVEL_TEXT, RESULT_TEXT } from './labels'
+
+type SitePage = 'inicio' | 'mapa'
+
+const SITE_LINKS: { page: SitePage | null; href: string; text: string; icon: UiIconName }[] = [
+  { page: 'inicio', href: '/', text: 'Inicio', icon: 'home' },
+  { page: 'mapa', href: '/mapa/', text: 'Mapa', icon: 'map' },
+  { page: null, href: '/#alertas', text: 'Alertas', icon: 'bell' },
+]
+
+/** Top bar of the public pages: the home page and the full map. */
+export function SiteHeader({ current }: { current: SitePage }) {
+  return (
+    <header className="topbar">
+      <a className="brand" href="/">
+        <BrandMark />
+        <span>
+          <b>GeoAlertaBot</b>
+          <small>Vigía · riesgos ambientales en Pamplona</small>
+        </span>
+      </a>
+      <nav aria-label="Secciones">
+        {SITE_LINKS.map((link) => (
+          <a
+            key={link.href}
+            href={link.href}
+            className={link.page === current ? 'nav-active' : undefined}
+            aria-current={link.page === current ? 'page' : undefined}
+            aria-label={link.text}
+          >
+            <UiIcon name={link.icon} size={18} />
+            <span className="nav-text">{link.text}</span>
+          </a>
+        ))}
+        <a href={current === 'mapa' ? '#reportar' : '/#reportar'} className="nav-cta" aria-label="Reportar">
+          <UiIcon name="send" size={18} />
+          <span className="cta-text">Reportar</span>
+        </a>
+      </nav>
+    </header>
+  )
+}
 
 export function LevelChip({ level }: { level: Level }) {
   return <span className={`chip chip-${level}`}>{LEVEL_TEXT[level]}</span>
@@ -103,5 +145,23 @@ export function BotPoster({ botUrl }: { botUrl: string }) {
         </div>
       )}
     </>
+  )
+}
+
+export function RainGauge({ level }: { level: Level }) {
+  const levels: Level[] = ['bajo', 'medio', 'alto']
+  const active = levels.indexOf(level)
+  // Three arcs of a half circle, the active one in full colour.
+  const arcs = [
+    'M 10 60 A 50 50 0 0 1 35 16.7',
+    'M 39 14.3 A 50 50 0 0 1 81 14.3',
+    'M 85 16.7 A 50 50 0 0 1 110 60',
+  ]
+  return (
+    <svg className="gauge" viewBox="0 0 120 66" role="img" aria-label={`Nivel ${LEVEL_TEXT[level]}`}>
+      {arcs.map((d, i) => (
+        <path key={d} d={d} className={`gauge-${levels[i]}${i === active ? ' active' : ''}`} />
+      ))}
+    </svg>
   )
 }

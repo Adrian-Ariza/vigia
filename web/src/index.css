@@ -194,10 +194,19 @@ select:focus-visible {
   text-decoration: none;
   color: var(--ink);
   font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .topbar nav a:hover {
   background: var(--light);
+}
+
+.topbar nav .nav-active {
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+  font-weight: 600;
 }
 
 .topbar nav .nav-cta {
@@ -207,6 +216,43 @@ select:focus-visible {
 
 .topbar nav .nav-cta:hover {
   background: var(--brand-dark);
+}
+
+@media (max-width: 960px) {
+  .topbar {
+    padding: 10px 14px;
+  }
+
+  .topbar nav {
+    gap: 2px;
+  }
+
+  .topbar nav a:not(.nav-cta) {
+    padding: 8px 10px;
+  }
+
+  .topbar nav .nav-text,
+  .brand small {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .topbar {
+    gap: 8px;
+  }
+
+  .brand b {
+    font-size: 17px;
+  }
+
+  .topbar nav .nav-cta {
+    padding: 8px 12px;
+  }
+
+  .topbar nav .cta-text {
+    display: none;
+  }
 }
 
 /* Form controls */
@@ -288,6 +334,35 @@ select:focus-visible {
 
 .icon-incendio {
   color: var(--fire);
+}
+
+/* Rain gauge */
+.gauge {
+  width: 120px;
+  flex: none;
+}
+
+.gauge path {
+  fill: none;
+  stroke-width: 12;
+  stroke-linecap: round;
+  opacity: 0.25;
+}
+
+.gauge path.active {
+  opacity: 1;
+}
+
+.gauge-bajo {
+  stroke: var(--low);
+}
+
+.gauge-medio {
+  stroke: var(--mid);
+}
+
+.gauge-alto {
+  stroke: var(--high);
 }
 
 /* Map */

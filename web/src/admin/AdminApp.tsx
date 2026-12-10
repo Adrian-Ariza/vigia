@@ -5,21 +5,30 @@ import {
   deleteAdminReport,
   fetchAdminPhoto,
   fetchAdminReports,
+  fetchBarrios,
+  fetchRisk,
   fetchScenario,
   putAdminScenario,
   type AdminReport,
   type AdminReportList,
+  type Barrios,
+  type Level,
+  type RiskResponse,
   type Scenario,
   type Trust,
 } from '../api'
-import { LevelChip, ResultChip } from '../components'
-import { BrandMark, EventIcon } from '../icons'
-import { formatConfidence, LABEL_TEXT, SEVERITY_TEXT, TRUST_TEXT } from '../labels'
+import { LevelChip, RainGauge, ResultChip } from '../components'
+import { BrandMark, EventIcon, UiIcon, type UiIconName } from '../icons'
+import { formatConfidence, LABEL_TEXT, SEVERITY_TEXT, timeAgo, TRUST_TEXT } from '../labels'
+import { RiskMap } from '../RiskMap'
+import { DonutChart, TrendChart, type Segment, type TrendPoint } from './charts'
 
 const TOKEN_KEY = 'vigia-admin-token'
 const REFRESH_MS = 10000
 
 type Filter = 'todos' | Trust
+
+function noop() {}
 
 const FILTER_TEXT: Record<Filter, string> = {
   todos: 'Todos',
@@ -99,6 +108,7 @@ function Login({ onSignedIn }: { onSignedIn: (token: string) => void }) {
     <main className="login">
       <form className="card login-card" onSubmit={submit}>
         <BrandMark size={44} />
+        <p className="login-brand">GeoAlertaBot</p>
         <h1>Panel de administración</h1>
         <p className="muted">Ingresa el token de administrador configurado en el servidor.</p>
         <label>
@@ -124,7 +134,15 @@ function Login({ onSignedIn }: { onSignedIn: (token: string) => void }) {
   )
 }
 
-function ScenarioCard({ token, onAccessError }: { token: string; onAccessError: () => void }) {
+function ScenarioCard({
+  token,
+  onAccessError,
+  onApplied,
+}: {
+  token: string
+  onAccessError: () => void
+  onApplied: (scenario: Scenario) => void
+}) {
   const [saved, setSaved] = useState<Scenario | null>(null)
   const [extraRainMm, setExtraRainMm] = useState(0)
   const [useRealMonth, setUseRealMonth] = useState(true)
@@ -146,6 +164,7 @@ function ScenarioCard({ token, onAccessError }: { token: string; onAccessError: 
     try {
       await putAdminScenario(token, next)
       setSaved(next)
+      onApplied(next)
       setStatus('Escenario aplicado: el mapa público ya lo muestra.')
     } catch (e: unknown) {
       if (e instanceof AdminAccessError) onAccessError()
@@ -352,15 +371,438 @@ function ConfirmDelete({
   )
 }
 
+type View = 'resumen' | 'reportes' | 'escenario'
+type Range = '7' | '30' | 'todo'
+
+const VIEWS: { view: View; text: string; icon: UiIconName }[] = [
+  { view: 'resumen', text: 'Resumen', icon: 'grid' },
+  { view: 'reportes', text: 'Reportes', icon: 'list' },
+  { view: 'escenario', text: 'Escenario de lluvia', icon: 'rain' },
+]
+
+const RANGE_TEXT: Record<Range, string> = {
+  '7': 'Últimos 7 días',
+  '30': 'Últimos 30 días',
+  todo: 'Todo el historial',
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000
+const PUBLIC_TTL_MS = 72 * 60 * 60 * 1000
+const MAX_TREND_DAYS = 90
+const RECENT_ACTIVITY = 5
+
+const TYPE_COLORS: Record<AdminReport['label'], string> = {
+  derrumbe: '#8a5a2b',
+  inundacion: '#1f78c8',
+  incendio: '#d9481c',
+  ninguno: '#9aa5a0',
+}
+
+function viewFromHash(): View {
+  const hash = window.location.hash.slice(1)
+  return VIEWS.some((v) => v.view === hash) ? (hash as View) : 'resumen'
+}
+
+function dayKey(date: Date): string {
+  return date.toLocaleDateString('en-CA')
+}
+
+function trendPoints(reports: AdminReport[], days: number, now: number): TrendPoint[] {
+  const perDay = new Map<string, number>()
+  for (const r of reports) {
+    const key = dayKey(new Date(r.created_at))
+    perDay.set(key, (perDay.get(key) ?? 0) + 1)
+  }
+  const short = days <= 7
+  return Array.from({ length: days }, (_, i) => {
+    const date = new Date(now - (days - 1 - i) * DAY_MS)
+    const key = dayKey(date)
+    const label = short
+      ? date.toLocaleDateString('es-CO', { weekday: 'short' }).replace('.', '')
+      : date.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }).replace('.', '')
+    return { key, label, value: perDay.get(key) ?? 0 }
+  })
+}
+
+function Kpi({
+  icon,
+  tone,
+  value,
+  label,
+  note,
+  onClick,
+}: {
+  icon: UiIconName
+  tone: 'green' | 'blue' | 'amber' | 'red'
+  value: string | number
+  label: string
+  note: string
+  onClick?: () => void
+}) {
+  const body = (
+    <>
+      <span className={`kpi-icon kpi-${tone}`}>
+        <UiIcon name={icon} />
+      </span>
+      <span className="kpi-text">
+        <b>{value}</b>
+        <span>{label}</span>
+        <small>{note}</small>
+      </span>
+    </>
+  )
+  return onClick ? (
+    <button type="button" className="card kpi kpi-button" onClick={onClick}>
+      {body}
+    </button>
+  ) : (
+    <div className="card kpi">{body}</div>
+  )
+}
+
+function Overview({
+  token,
+  data,
+  risk,
+  barrios,
+  onOpenReport,
+  onReviewSuspicious,
+  onEditScenario,
+}: {
+  token: string
+  data: AdminReportList | null
+  risk: RiskResponse | null
+  barrios: Barrios | null
+  onOpenReport: (report: AdminReport) => void
+  onReviewSuspicious: () => void
+  onEditScenario: () => void
+}) {
+  const [range, setRange] = useState<Range>('7')
+  const [now, setNow] = useState(() => Date.now())
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 60000)
+    return () => clearInterval(timer)
+  }, [])
+
+  const all = useMemo(() => data?.reports ?? [], [data])
+  const inRange = useMemo(() => {
+    if (range === 'todo') return all
+    const cutoff = now - Number(range) * DAY_MS
+    return all.filter((r) => new Date(r.created_at).getTime() >= cutoff)
+  }, [all, range, now])
+
+  const reliable = inRange.filter((r) => r.trust === 'confiable').length
+  const suspicious = inRange.length - reliable
+  const lastDay = inRange.filter((r) => new Date(r.created_at).getTime() >= now - DAY_MS).length
+
+  const cellTotals = useMemo(() => {
+    const totals: Record<Level, number> = { alto: 0, medio: 0, bajo: 0 }
+    for (const counts of Object.values(risk?.summary ?? {})) {
+      for (const level of Object.keys(totals) as Level[]) totals[level] += counts[level] ?? 0
+    }
+    return totals
+  }, [risk])
+  const cellCount = cellTotals.alto + cellTotals.medio + cellTotals.bajo
+
+  const segments: Segment[] = (['derrumbe', 'inundacion', 'incendio', 'ninguno'] as const).map((label) => ({
+    key: label,
+    label: LABEL_TEXT[label],
+    value: inRange.filter((r) => r.label === label).length,
+    color: TYPE_COLORS[label],
+  }))
+
+  const trendDays = useMemo(() => {
+    if (range !== 'todo') return Number(range)
+    const oldest = all.reduce((min, r) => Math.min(min, new Date(r.created_at).getTime()), now)
+    return Math.min(MAX_TREND_DAYS, Math.max(7, Math.ceil((now - oldest) / DAY_MS) + 1))
+  }, [range, all, now])
+  const trend = useMemo(() => trendPoints(inRange, trendDays, now), [inRange, trendDays, now])
+
+  const mapReports = useMemo(
+    () =>
+      all
+        .filter((r) => r.trust === 'confiable' && new Date(r.created_at).getTime() >= now - PUBLIC_TTL_MS)
+        .map((r) => ({ ...r, photo_url: `/api/reports/${r.id}/photo` })),
+    [all, now],
+  )
+  const recent = [...all]
+    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
+    .slice(0, RECENT_ACTIVITY)
+  const simulated = risk !== null && (risk.extra_rain_mm > 0 || risk.month_rain_mm !== null)
+
+  return (
+    <>
+      <header className="page-head">
+        <div>
+          <h1>Resumen general</h1>
+          <p className="muted">Monitoreo y gestión de los reportes y del riesgo en Pamplona.</p>
+        </div>
+        <label className="range-select">
+          <span className="sr-only">Periodo</span>
+          <select value={range} onChange={(e) => setRange(e.target.value as Range)}>
+            {(Object.keys(RANGE_TEXT) as Range[]).map((key) => (
+              <option key={key} value={key}>
+                {RANGE_TEXT[key]}
+              </option>
+            ))}
+          </select>
+        </label>
+      </header>
+
+      <section className="kpis" aria-label="Indicadores">
+        <Kpi
+          icon="list"
+          tone="green"
+          value={data ? inRange.length : '—'}
+          label="Reportes recibidos"
+          note={`${lastDay} en las últimas 24 h`}
+        />
+        <Kpi
+          icon="shield"
+          tone="blue"
+          value={data ? reliable : '—'}
+          label="Confiables (públicos)"
+          note={inRange.length > 0 ? `${Math.round((reliable / inRange.length) * 100)} % del total` : 'Sin reportes'}
+        />
+        <Kpi
+          icon="alert"
+          tone="red"
+          value={data ? suspicious : '—'}
+          label="Sospechosos (ocultos)"
+          note={suspicious > 0 ? 'Requieren revisión' : 'Nada pendiente'}
+          onClick={onReviewSuspicious}
+        />
+        <Kpi
+          icon="map"
+          tone="amber"
+          value={risk ? cellTotals.alto + cellTotals.medio : '—'}
+          label="Cuadras en riesgo medio o alto"
+          note={risk ? `de ${cellCount} · escenario actual` : 'Cargando...'}
+        />
+      </section>
+
+      <div className="overview-grid">
+        <section className="card overview-map" aria-labelledby="admin-map-title">
+          <header className="card-head">
+            <h2 id="admin-map-title">Mapa de reportes y riesgo</h2>
+            <span className="muted small">Lo que ve el público ahora</span>
+          </header>
+          <div className="overview-map-frame">
+            <RiskMap barrios={barrios} risk={risk} reports={mapReports} selectedCellId={null} onSelectCell={noop} />
+          </div>
+        </section>
+
+        <div className="overview-side">
+          <section className="card activity" aria-labelledby="activity-title">
+            <header className="card-head">
+              <h2 id="activity-title">Actividad reciente</h2>
+              <a href="#reportes" className="see-all">
+                Ver todos
+              </a>
+            </header>
+            {recent.length > 0 ? (
+              <ul className="activity-list">
+                {recent.map((r) => (
+                  <li key={r.id}>
+                    <button type="button" className="activity-item" onClick={() => onOpenReport(r)}>
+                      <AdminPhoto token={token} report={r} className="activity-thumb" />
+                      <span className="activity-text">
+                        <span className="activity-title">
+                          <b>
+                            {LABEL_TEXT[r.label]} · #{r.id}
+                          </b>
+                          <span className={`trust trust-${r.trust}`}>{TRUST_TEXT[r.trust]}</span>
+                        </span>
+                        <span className="muted small">
+                          {r.barrio} · {timeAgo(r.created_at, now)}
+                        </span>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="muted">{data ? 'Todavía no hay reportes.' : 'Cargando...'}</p>
+            )}
+          </section>
+          <section className="card model-card" aria-labelledby="model-title">
+            <header className="card-head">
+              <h2 id="model-title">Modelo de riesgo</h2>
+              <span className={`model-source${simulated ? ' simulated' : ''}`}>
+                {simulated ? 'Simulado' : 'Pronóstico real'}
+              </span>
+            </header>
+            {risk ? (
+              <>
+                <div className="model-level">
+                  <RainGauge level={risk.trigger.level} />
+                  <div>
+                    <span className="muted small">Lluvia como detonante</span>
+                    <LevelChip level={risk.trigger.level} />
+                  </div>
+                </div>
+                <p className="muted small">
+                  {Math.round(risk.rain.rain_window_mm)} mm en 3 días ·{' '}
+                  {Math.round(risk.rain.rain_prev_30d_mm)} mm el último mes · alto {cellTotals.alto} · medio{' '}
+                  {cellTotals.medio} · bajo {cellTotals.bajo} cuadras
+                </p>
+              </>
+            ) : (
+              <p className="muted small">Cargando el pronóstico...</p>
+            )}
+          </section>
+        </div>
+
+        <section className="card" aria-labelledby="types-title">
+          <h2 id="types-title">Reportes por tipo</h2>
+          <DonutChart segments={segments} centerLabel="reportes" />
+        </section>
+
+        <section className="card trend-card" aria-labelledby="trend-title">
+          <header className="card-head">
+            <h2 id="trend-title">Tendencia de reportes</h2>
+            <span className="muted small">por día</span>
+          </header>
+          <TrendChart points={trend} />
+        </section>
+
+        <section className="card" aria-labelledby="actions-title">
+          <h2 id="actions-title">Acciones rápidas</h2>
+          <div className="quick-actions">
+            <button type="button" className="primary" onClick={onReviewSuspicious}>
+              <UiIcon name="shield" size={18} />
+              Revisar sospechosos ({data?.counts.sospechoso ?? 0})
+            </button>
+            <button type="button" onClick={onEditScenario}>
+              <UiIcon name="rain" size={18} />
+              Ajustar escenario de lluvia
+            </button>
+            <a className="button" href="/mapa/" target="_blank" rel="noreferrer">
+              <UiIcon name="external" size={18} />
+              Ver mapa público
+            </a>
+          </div>
+        </section>
+
+      </div>
+    </>
+  )
+}
+
+function ReportsView({
+  token,
+  data,
+  filter,
+  onFilter,
+  selectedId,
+  onSelect,
+  onDelete,
+}: {
+  token: string
+  data: AdminReportList | null
+  filter: Filter
+  onFilter: (filter: Filter) => void
+  selectedId: number | null
+  onSelect: (id: number) => void
+  onDelete: (report: AdminReport) => void
+}) {
+  const shown = useMemo(
+    () => (data?.reports ?? []).filter((r) => filter === 'todos' || r.trust === filter),
+    [data, filter],
+  )
+  const selected = shown.find((r) => r.id === selectedId) ?? shown[0] ?? null
+
+  return (
+    <>
+      <header className="page-head">
+        <div>
+          <h1>Reportes</h1>
+          <p className="muted">
+            Los confiables son públicos; los sospechosos solo los ves tú y puedes eliminarlos.
+          </p>
+        </div>
+      </header>
+      <div className="admin-grid">
+        <section className="card list-card" aria-label="Lista de reportes">
+          <div className="tabs" role="tablist">
+            {(Object.keys(FILTER_TEXT) as Filter[]).map((key) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={filter === key}
+                onClick={() => onFilter(key)}
+              >
+                {FILTER_TEXT[key]}
+                {data && <span className="tab-count">{key === 'todos' ? data.counts.total : data.counts[key]}</span>}
+              </button>
+            ))}
+          </div>
+          {shown.length === 0 ? (
+            <p className="muted">{data ? 'No hay reportes en esta categoría.' : 'Cargando reportes...'}</p>
+          ) : (
+            <ul className="admin-list">
+              {shown.map((r) => (
+                <li key={r.id}>
+                  <button
+                    type="button"
+                    className="admin-row"
+                    aria-current={selected?.id === r.id}
+                    onClick={() => onSelect(r.id)}
+                  >
+                    <AdminPhoto token={token} report={r} className="thumb" />
+                    <span className="row-main">
+                      <b>
+                        #{r.id} · {LABEL_TEXT[r.label]}
+                      </b>
+                      <span className="muted small">
+                        {r.barrio} · {new Date(r.created_at).toLocaleString('es-CO')}
+                      </span>
+                    </span>
+                    <span className="row-side">
+                      <span className={`trust trust-${r.trust}`}>{TRUST_TEXT[r.trust]}</span>
+                      <span className="muted small">{formatConfidence(r.confidence)}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <div className="admin-side">
+          {selected ? (
+            <ReportDetail token={token} report={selected} onDelete={() => onDelete(selected)} />
+          ) : (
+            <section className="card">
+              <p className="muted">Selecciona un reporte para ver su información.</p>
+            </section>
+          )}
+        </div>
+      </div>
+    </>
+  )
+}
+
 function Dashboard({ token, onSignOut }: { token: string; onSignOut: () => void }) {
+  const [view, setView] = useState<View>(viewFromHash)
   const [data, setData] = useState<AdminReportList | null>(null)
+  const [barrios, setBarrios] = useState<Barrios | null>(null)
+  const [scenario, setScenario] = useState<Scenario | null>(null)
+  const [risk, setRisk] = useState<RiskResponse | null>(null)
   const [filter, setFilter] = useState<Filter>('sospechoso')
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [toDelete, setToDelete] = useState<AdminReport | null>(null)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
-
   const [reloads, setReloads] = useState(0)
+
+  useEffect(() => {
+    const onHash = () => setView(viewFromHash())
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -380,11 +822,47 @@ function Dashboard({ token, onSignOut }: { token: string; onSignOut: () => void 
     }
   }, [token, onSignOut, reloads])
 
-  const shown = useMemo(
-    () => (data?.reports ?? []).filter((r) => filter === 'todos' || r.trust === filter),
-    [data, filter],
-  )
-  const selected = shown.find((r) => r.id === selectedId) ?? shown[0] ?? null
+  useEffect(() => {
+    const controller = new AbortController()
+    Promise.all([fetchBarrios(controller.signal), fetchScenario(controller.signal)])
+      .then(([b, s]) => {
+        setBarrios(b)
+        setScenario(s)
+      })
+      .catch((e: unknown) => {
+        if (!controller.signal.aborted) setMessage(e instanceof Error ? e.message : String(e))
+      })
+    return () => controller.abort()
+  }, [])
+
+  const reliableCount = data?.counts.confiable ?? 0
+  useEffect(() => {
+    if (!scenario) return
+    const controller = new AbortController()
+    fetchRisk(scenario, controller.signal)
+      .then(setRisk)
+      .catch((e: unknown) => {
+        if (!controller.signal.aborted) setMessage(e instanceof Error ? e.message : String(e))
+      })
+    return () => controller.abort()
+  }, [scenario, reliableCount])
+
+  function go(next: View) {
+    window.location.hash = next
+    setView(next)
+  }
+
+  function reviewSuspicious() {
+    setFilter('sospechoso')
+    setSelectedId(null)
+    go('reportes')
+  }
+
+  function openReport(report: AdminReport) {
+    setFilter('todos')
+    setSelectedId(report.id)
+    go('reportes')
+  }
 
   async function confirmDelete() {
     if (!toDelete) return
@@ -405,109 +883,120 @@ function Dashboard({ token, onSignOut }: { token: string; onSignOut: () => void 
 
   return (
     <div className="admin">
-      <header className="topbar">
-        <a className="brand" href="/admin/">
+      <aside className="sidebar" aria-label="Navegación del panel">
+        <a className="sidebar-brand" href="#resumen" onClick={() => setView('resumen')}>
           <BrandMark />
           <span>
-            <b>Vigía</b>
-            <small>Panel de administración</small>
+            <b>GeoAlertaBot</b>
+            <small>Panel administrativo</small>
           </span>
         </a>
-        <nav aria-label="Acciones">
-          <a href="/" target="_blank" rel="noreferrer">
-            Ver mapa público
+        <nav className="sidebar-nav">
+          {VIEWS.map((item) => (
+            <a
+              key={item.view}
+              href={`#${item.view}`}
+              className={view === item.view ? 'active' : undefined}
+              aria-current={view === item.view ? 'page' : undefined}
+              onClick={() => setView(item.view)}
+            >
+              <UiIcon name={item.icon} size={18} />
+              <span>{item.text}</span>
+              {item.view === 'reportes' && (data?.counts.sospechoso ?? 0) > 0 && (
+                <span className="nav-badge" aria-label={`${data?.counts.sospechoso} sospechosos`}>
+                  {data?.counts.sospechoso}
+                </span>
+              )}
+            </a>
+          ))}
+          <a href="/mapa/" target="_blank" rel="noreferrer">
+            <UiIcon name="external" size={18} />
+            <span>Mapa público</span>
           </a>
-          <button type="button" onClick={onSignOut}>
-            Cerrar sesión
-          </button>
         </nav>
-      </header>
+        <div className="sidebar-user">
+          <span className="avatar" aria-hidden="true">
+            A
+          </span>
+          <span>
+            <b>Administrador</b>
+            <small>Sesión de este navegador</small>
+          </span>
+          <button type="button" className="icon-button" onClick={onSignOut} aria-label="Cerrar sesión" title="Cerrar sesión">
+            <UiIcon name="logout" size={18} />
+          </button>
+        </div>
+      </aside>
 
       <main className="admin-main">
-        <section className="stats" aria-label="Resumen">
-          <div className="card stat">
-            <b>{data?.counts.total ?? '—'}</b>
-            <span>Reportes guardados</span>
-          </div>
-          <div className="card stat stat-ok">
-            <b>{data?.counts.confiable ?? '—'}</b>
-            <span>Confiables (públicos)</span>
-          </div>
-          <div className="card stat stat-warn">
-            <b>{data?.counts.sospechoso ?? '—'}</b>
-            <span>Sospechosos (ocultos)</span>
-          </div>
-        </section>
-
         {message && (
           <p className="notice" role="status">
             {message}
+            <button type="button" className="notice-close" onClick={() => setMessage(null)} aria-label="Cerrar aviso">
+              ×
+            </button>
           </p>
         )}
 
-        <div className="admin-grid">
-          <section className="card list-card" aria-label="Reportes">
-            <div className="tabs" role="tablist">
-              {(Object.keys(FILTER_TEXT) as Filter[]).map((key) => (
-                <button
-                  key={key}
-                  type="button"
-                  role="tab"
-                  aria-selected={filter === key}
-                  onClick={() => {
-                    setFilter(key)
-                    setSelectedId(null)
-                  }}
-                >
-                  {FILTER_TEXT[key]}
-                </button>
-              ))}
-            </div>
-            {shown.length === 0 ? (
-              <p className="muted">
-                {data ? 'No hay reportes en esta categoría.' : 'Cargando reportes...'}
-              </p>
-            ) : (
-              <ul className="admin-list">
-                {shown.map((r) => (
-                  <li key={r.id}>
-                    <button
-                      type="button"
-                      className="admin-row"
-                      aria-current={selected?.id === r.id}
-                      onClick={() => setSelectedId(r.id)}
-                    >
-                      <AdminPhoto token={token} report={r} className="thumb" />
-                      <span className="row-main">
-                        <b>
-                          #{r.id} · {LABEL_TEXT[r.label]}
-                        </b>
-                        <span className="muted small">
-                          {r.barrio} · {new Date(r.created_at).toLocaleString('es-CO')}
-                        </span>
-                      </span>
-                      <span className="row-side">
-                        <span className={`trust trust-${r.trust}`}>{TRUST_TEXT[r.trust]}</span>
-                        <span className="muted small">{formatConfidence(r.confidence)}</span>
-                      </span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+        {view === 'resumen' && (
+          <Overview
+            token={token}
+            data={data}
+            risk={risk}
+            barrios={barrios}
+            onOpenReport={openReport}
+            onReviewSuspicious={reviewSuspicious}
+            onEditScenario={() => go('escenario')}
+          />
+        )}
 
-          <div className="admin-side">
-            {selected ? (
-              <ReportDetail token={token} report={selected} onDelete={() => setToDelete(selected)} />
-            ) : (
-              <section className="card">
-                <p className="muted">Selecciona un reporte para ver su información.</p>
-              </section>
-            )}
-            <ScenarioCard token={token} onAccessError={onSignOut} />
-          </div>
-        </div>
+        {view === 'reportes' && (
+          <ReportsView
+            token={token}
+            data={data}
+            filter={filter}
+            onFilter={(next) => {
+              setFilter(next)
+              setSelectedId(null)
+            }}
+            selectedId={selectedId}
+            onSelect={setSelectedId}
+            onDelete={setToDelete}
+          />
+        )}
+
+        {view === 'escenario' && (
+          <>
+            <header className="page-head">
+              <div>
+                <h1>Escenario de lluvia</h1>
+                <p className="muted">
+                  Simula más lluvia para la demostración; el mapa público y los reportes nuevos usan este
+                  escenario.
+                </p>
+              </div>
+            </header>
+            <div className="scenario-layout">
+              <ScenarioCard token={token} onAccessError={onSignOut} onApplied={setScenario} />
+              {risk && (
+                <section className="card model-card">
+                  <h2>Resultado con el escenario actual</h2>
+                  <div className="model-level">
+                    <RainGauge level={risk.trigger.level} />
+                    <div>
+                      <span className="muted small">Lluvia como detonante</span>
+                      <LevelChip level={risk.trigger.level} />
+                    </div>
+                  </div>
+                  <p className="muted small">
+                    {Math.round(risk.rain.rain_window_mm)} mm en 3 días ·{' '}
+                    {Math.round(risk.rain.rain_prev_30d_mm)} mm el último mes
+                  </p>
+                </section>
+              )}
+            </div>
+          </>
+        )}
       </main>
 
       {toDelete && (

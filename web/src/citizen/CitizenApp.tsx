@@ -10,19 +10,17 @@ import {
   type Barrios,
   type EventLabel,
   type Explanation,
-  type Level,
   type Report,
   type RiskResponse,
   type Scenario,
 } from '../api'
-import { BotPoster, LevelChip, ResultChip, WebReportForm } from '../components'
-import { BrandMark, EventIcon } from '../icons'
+import { BotPoster, LevelChip, RainGauge, ResultChip, SiteHeader, WebReportForm } from '../components'
+import { EventIcon } from '../icons'
 import {
   EVENT_HINT,
   EVENT_LABELS,
   EVENT_PLURAL,
   LABEL_TEXT,
-  LEVEL_TEXT,
   timeAgo,
 } from '../labels'
 import { RiskMap, type MapLayers } from '../RiskMap'
@@ -38,26 +36,15 @@ const LAYER_TEXT: Record<keyof MapLayers, string> = {
   barrios: 'Límites de los barrios',
 }
 
-function sameScenario(a: Scenario, b: Scenario): boolean {
-  return a.extraRainMm === b.extraRainMm && a.monthRainMm === b.monthRainMm
+/** `/mapa/?evento=incendio` opens the map showing only that kind of event. */
+function initialEvents(): Set<EventLabel> {
+  const requested = new URLSearchParams(window.location.search).get('evento')
+  const match = EVENT_LABELS.find((label) => label === requested)
+  return new Set(match ? [match] : EVENT_LABELS)
 }
 
-function RainGauge({ level }: { level: Level }) {
-  const levels: Level[] = ['bajo', 'medio', 'alto']
-  const active = levels.indexOf(level)
-  // Three arcs of a half circle, the active one in full colour.
-  const arcs = [
-    'M 10 60 A 50 50 0 0 1 35 16.7',
-    'M 39 14.3 A 50 50 0 0 1 81 14.3',
-    'M 85 16.7 A 50 50 0 0 1 110 60',
-  ]
-  return (
-    <svg className="gauge" viewBox="0 0 120 66" role="img" aria-label={`Nivel ${LEVEL_TEXT[level]}`}>
-      {arcs.map((d, i) => (
-        <path key={d} d={d} className={`gauge-${levels[i]}${i === active ? ' active' : ''}`} />
-      ))}
-    </svg>
-  )
+function sameScenario(a: Scenario, b: Scenario): boolean {
+  return a.extraRainMm === b.extraRainMm && a.monthRainMm === b.monthRainMm
 }
 
 export default function CitizenApp() {
@@ -71,7 +58,7 @@ export default function CitizenApp() {
   const [selectedCellId, setSelectedCellId] = useState<string | null>(null)
   const [focus, setFocus] = useState<{ cellId: string; nonce: number } | null>(null)
   const [explanation, setExplanation] = useState<Explanation | null>(null)
-  const [visibleEvents, setVisibleEvents] = useState<Set<EventLabel>>(new Set(EVENT_LABELS))
+  const [visibleEvents, setVisibleEvents] = useState<Set<EventLabel>>(initialEvents)
   const [layers, setLayers] = useState<MapLayers>({ cells: true, reports: true, barrios: true })
   const [error, setError] = useState<string | null>(null)
 
@@ -183,22 +170,7 @@ export default function CitizenApp() {
 
   return (
     <div className="citizen">
-      <header className="topbar">
-        <a className="brand" href="/">
-          <BrandMark />
-          <span>
-            <b>Vigía</b>
-            <small>Pamplona · riesgos ambientales</small>
-          </span>
-        </a>
-        <nav aria-label="Secciones">
-          <a href="#mapa">Mapa</a>
-          <a href="#reportes">Reportes</a>
-          <a href="#reportar" className="nav-cta">
-            Reportar
-          </a>
-        </nav>
-      </header>
+      <SiteHeader current="mapa" />
 
       <aside className="side side-left" aria-label="Filtros del mapa">
         <section className="intro">

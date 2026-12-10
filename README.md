@@ -102,7 +102,8 @@ Al seleccionar una celda del mapa se puede consultar por qué tiene ese nivel de
 vigia-build-demo-area                    # Genera data/demo/*.geojson (ya incluidos)
 cd web && npm install && npm run build && cd ..
 uvicorn vigia.api.app:create_app --factory --port 8000
-# Mapa ciudadano:        http://localhost:8000
+# Inicio:                http://localhost:8000
+# Mapa ciudadano:        http://localhost:8000/mapa/
 # Panel administrador:   http://localhost:8000/admin/
 ```
 
@@ -234,11 +235,17 @@ Commons limita la cantidad de solicitudes por dirección IP. Si responde con err
 
 ## Etapa 5: vista ciudadana y panel de administración
 
-### Vista ciudadana (`/`)
+### Inicio (`/`)
+
+Portada con el estado actual (nivel de la lluvia como detonante, lluvia prevista y reportes de las últimas 72 horas), accesos por tipo de evento, un mapa reducido, las alertas recientes, la situación de cada barrio y los pasos para reportar. Cada tarjeta de evento abre el mapa filtrado (`/mapa/?evento=derrumbe`, `inundacion` o `incendio`).
+
+### Mapa ciudadano (`/mapa/`)
 
 Mapa de riesgo con filtros por tipo de evento, capas (reportes, riesgo y límites de barrios), leyenda, lluvia real de Open-Meteo con su nivel de activación, reportes confiables recientes, la explicación de cada cuadra y las opciones para reportar (bot de Telegram y formulario web). Solo muestra funciones que existen en el backend.
 
 ### Panel de administración (`/admin/`)
+
+Tiene tres secciones: **Resumen** (indicadores del periodo elegido, mapa con lo que ve el público, actividad reciente, reportes por tipo, tendencia diaria y nivel del modelo), **Reportes** y **Escenario de lluvia**. Todos los datos salen de la API existente; los gráficos se calculan en el navegador con la lista de reportes.
 
 Permite consultar todos los reportes guardados, ver sus fotografías, su clasificación y la probabilidad de cada clase, distinguir los confiables de los sospechosos (con el motivo), eliminar los sospechosos y ajustar el escenario de lluvia de la demostración.
 
