@@ -109,7 +109,7 @@ function Login({ onSignedIn }: { onSignedIn: (token: string) => void }) {
   return (
     <main className="login">
       <form className="card login-card" onSubmit={submit}>
-        <BrandMark size={44} />
+        <BrandMark size={112} />
         <p className="login-brand">GeoAlertaBot</p>
         <h1>Panel de administración</h1>
         <p className="muted">Ingresa el token de administrador configurado en el servidor.</p>

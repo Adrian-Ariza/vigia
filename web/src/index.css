@@ -398,25 +398,11 @@ select:focus-visible {
 }
 
 .report-pin {
-  border-radius: 50% 50% 50% 4px;
-  border: 3px solid #fff;
-  display: flex !important;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.45);
-}
-
-.pin-derrumbe {
-  background: var(--slide);
-}
-
-.pin-inundacion {
-  background: var(--flood);
-}
-
-.pin-incendio {
-  background: var(--fire);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.22));
 }
 
 .report-popup img {
@@ -453,7 +439,7 @@ select:focus-visible {
   left: 16px;
   bottom: 28px;
   z-index: 1000;
-  width: 200px;
+  width: 150px;
   padding: 0;
   border: 0;
   border-radius: 12px;
@@ -537,4 +523,28 @@ select:focus-visible {
   border: 1px solid var(--rule);
   border-radius: 8px;
   background: var(--paper);
+}
+
+/* GeoAlertaBot original artwork: shared by public and admin views. */
+.brand-mark {
+  display: block;
+  flex: none;
+  object-fit: contain;
+}
+
+.event-icon {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+  background-image: url('/brand/events.png');
+  background-repeat: no-repeat;
+  background-size: 300% 100%;
+}
+
+.event-icon.icon-derrumbe { background-position: left center; }
+.event-icon.icon-inundacion { background-position: center center; }
+.event-icon.icon-incendio { background-position: right center; }
+
+@media (max-width: 600px) {
+  .topbar .brand-mark { width: 60px; height: 40px; }
 }

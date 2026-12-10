@@ -550,6 +550,11 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  text-align: center;
+}
+
+.login-card .brand-mark {
+  align-self: center;
 }
 
 .login-brand {

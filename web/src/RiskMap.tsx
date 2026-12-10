@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import L from 'leaflet'
 import type { Barrios, Level, Report, RiskResponse } from './api'
-import { eventIconHtml } from './eventIconPaths'
+import { EVENT_PIN_URLS } from './eventIconPaths'
 import { formatConfidence, LABEL_TEXT, RESULT_TEXT } from './labels'
 
 const LEVEL_COLORS: Record<Level, string> = {
@@ -181,10 +181,13 @@ export function RiskMap({
     for (const report of reports) {
       const center = centers.get(report.cell_id)
       if (!center || report.label === 'ninguno') continue
-      const icon = L.divIcon({
+      const icon = L.icon({
         className: `report-pin pin-${report.label}`,
-        html: eventIconHtml(report.label),
-        iconSize: [30, 30],
+        iconUrl: EVENT_PIN_URLS[report.label],
+        iconSize: [44, 48],
+        iconAnchor: [22, 45],
+        popupAnchor: [0, -42],
+        tooltipAnchor: [0, -38],
       })
       L.marker(center, { icon, title: `${LABEL_TEXT[report.label]} en ${report.barrio}` })
         .bindPopup(reportPopup(report), { maxWidth: 260 })

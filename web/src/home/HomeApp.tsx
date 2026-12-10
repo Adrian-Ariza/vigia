@@ -112,11 +112,6 @@ function Hero({
   const reportHref = config?.bot_url ?? '#reportar'
   return (
     <section className="hero" aria-labelledby="hero-title">
-      <svg className="hero-art" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-        <path d="M0 260 L170 130 L300 220 L460 90 L620 210 L760 120 L930 230 L1080 140 L1200 210 V400 H0 Z" />
-        <path d="M0 320 L140 230 L280 300 L430 200 L590 290 L740 220 L900 300 L1050 230 L1200 290 V400 H0 Z" />
-        <path d="M0 370 L200 320 L380 360 L560 310 L760 360 L960 320 L1200 360 V400 H0 Z" />
-      </svg>
       <div className="hero-text">
         <span className="place-chip">
           <UiIcon name="pin" size={16} />
@@ -145,6 +140,13 @@ function Hero({
         </div>
       </div>
       <aside className="hero-status card" aria-label="Situación actual">
+        <img
+          className="hero-brand"
+          src="/brand/geoalertabot-logo.png"
+          alt="GeoAlertaBot: montañas y alerta de ubicación"
+          width={210}
+          height={140}
+        />
         <h2>Situación ahora</h2>
         {risk ? (
           <>
@@ -180,7 +182,7 @@ function EventCards({ counts }: { counts: Record<EventLabel, number> }) {
       {EVENT_LABELS.map((label) => (
         <a key={label} className={`card event-card event-card-${label}`} href={`/mapa/?evento=${label}`}>
           <span className="event-card-icon">
-            <EventIcon label={label} size={30} />
+            <EventIcon label={label} size={72} />
           </span>
           <span className="event-card-body">
             <b>{EVENT_PLURAL[label]}</b>
