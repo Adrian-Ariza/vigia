@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   fetchBarrios,
   fetchConfig,
@@ -51,6 +51,23 @@ function sameScenario(a: Scenario, b: Scenario): boolean {
   return a.extraRainMm === b.extraRainMm && a.monthRainMm === b.monthRainMm
 }
 
+function playAlert(context: AudioContext) {
+  const start = context.currentTime
+  for (const [offset, frequency] of [[0, 660], [0.2, 880]]) {
+    const tone = context.createOscillator()
+    const volume = context.createGain()
+    const time = start + offset
+    tone.frequency.value = frequency
+    volume.gain.setValueAtTime(0, time)
+    volume.gain.linearRampToValueAtTime(0.16, time + 0.025)
+    volume.gain.linearRampToValueAtTime(0, time + 0.16)
+    tone.connect(volume).connect(context.destination)
+    tone.start(time)
+    tone.stop(time + 0.17)
+    tone.onended = () => { tone.disconnect(); volume.disconnect() }
+  }
+}
+
 export default function CitizenApp() {
   const [alertsOpen, setAlertsOpen] = useState(() => ['#alertas', '#reportes'].includes(window.location.hash))
   const [config, setConfig] = useState<AppConfig | null>(null)
@@ -66,6 +83,10 @@ export default function CitizenApp() {
   const [risk, setRisk] = useState<RiskResponse | null>(null)
   const [reports, setReports] = useState<Report[]>([])
   const [reportsVersion, setReportsVersion] = useState(0)
+  const [newReportIds, setNewReportIds] = useState<ReadonlySet<number>>(() => new Set())
+  const [soundEnabled, setSoundEnabled] = useState(false)
+  const [soundError, setSoundError] = useState('')
+  const audio = useRef<AudioContext | null>(null)
   const [toast, setToast] = useState<Report | null>(null)
   const [selectedCellId, setSelectedCellId] = useState<string | null>(null)
   const [focus, setFocus] = useState<{ cellId: string; nonce: number } | null>(null)
@@ -99,32 +120,42 @@ export default function CitizenApp() {
     let latestId = 0
     let polls = 0
     let stopped = false
+    let timer: ReturnType<typeof setTimeout>
     async function poll() {
       const first = polls === 0
       const resync = !first && polls % RESYNC_EVERY === 0
-      polls += 1
       try {
         const [data, shared] = await Promise.all([fetchReports(resync ? 0 : latestId), fetchScenario()])
         if (stopped) return
+        polls += 1
         setScenario((current) => (sameScenario(current, shared) ? current : shared))
         const cutoff = Date.now() - REPORT_TTL_MS
         const fresh = (r: Report) => new Date(r.created_at).getTime() >= cutoff
         const next = resync ? data.reports.filter(fresh) : [...list, ...data.reports].filter(fresh)
+        const arrivals = first ? [] : data.reports.filter((report) => report.id > latestId && fresh(report))
         latestId = Math.max(latestId, data.latest_id)
         if (next.map((r) => r.id).join() === list.map((r) => r.id).join()) return
         list = next
         setReports(next)
         setReportsVersion((v) => v + 1)
-        if (!first && !resync && data.reports.length > 0) setToast(data.reports[data.reports.length - 1])
+        setNewReportIds((previous) => {
+          const active = new Set(next.map((report) => report.id))
+          return new Set([...previous, ...arrivals.map((report) => report.id)].filter((id) => active.has(id)))
+        })
+        if (arrivals.length) {
+          setToast(arrivals.reduce((latest, report) => report.id > latest.id ? report : latest))
+          if (audio.current?.state === 'running') playAlert(audio.current)
+        }
       } catch {
         // the next poll retries
+      } finally {
+        if (!stopped) timer = setTimeout(poll, POLL_MS)
       }
     }
-    poll()
-    const timer = setInterval(poll, POLL_MS)
+    void poll()
     return () => {
       stopped = true
-      clearInterval(timer)
+      clearTimeout(timer)
     }
   }, [])
 
@@ -187,6 +218,29 @@ export default function CitizenApp() {
       .catch(() => { if (!controller.signal.aborted) setRealRisk(null) })
     return () => controller.abort()
   }, [tracking, simulated, weatherVersion, reportsVersion])
+
+  useEffect(() => () => {
+    if (audio.current) void audio.current.close()
+    audio.current = null
+  }, [])
+
+  async function toggleSound() {
+    if (soundEnabled && audio.current) {
+      await audio.current.suspend()
+      setSoundEnabled(false)
+      return
+    }
+    try {
+      const context = audio.current ?? new AudioContext()
+      audio.current = context
+      await context.resume()
+      playAlert(context)
+      setSoundEnabled(true)
+      setSoundError('')
+    } catch {
+      setSoundError('El navegador no pudo activar el sonido.')
+    }
+  }
 
   function toggleEvent(label: EventLabel) {
     setVisibleEvents((current) => {
@@ -291,6 +345,7 @@ export default function CitizenApp() {
             <li>
               <i className="swatch swatch-barrio" /> Límite aproximado del barrio
             </li>
+            <li><i className="new-alert-legend" /> Alerta nueva durante esta visita</li>
           </ul>
           <p className="muted small">
             Los incendios aparecen como reportes, pero no cambian el riesgo de deslizamiento.
@@ -303,6 +358,7 @@ export default function CitizenApp() {
           barrios={barrios}
           risk={risk}
           reports={shownReports}
+          newReportIds={newReportIds}
           selectedCellId={selectedCellId}
           onSelectCell={setSelectedCellId}
           layers={layers}
@@ -415,6 +471,10 @@ export default function CitizenApp() {
 
         <section className="card" id="reportes">
           <h2>Reportes recientes</h2>
+          <button type="button" className="button" aria-pressed={soundEnabled} onClick={() => void toggleSound()}>
+            {soundEnabled ? 'Silenciar alertas' : 'Activar sonido de alertas'}
+          </button>
+          {soundError && <p className="muted small" role="status">{soundError}</p>}
           <button type="button" className="open-alert-feed" onClick={() => setAlertsOpen(true)}>Ver alertas en tarjetas ↕</button>
           {recent.length > 0 ? (
             <ul className="report-list">

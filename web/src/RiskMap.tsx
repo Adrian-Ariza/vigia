@@ -27,6 +27,7 @@ interface Props {
   barrios: Barrios | null
   risk: RiskResponse | null
   reports: Report[]
+  newReportIds?: ReadonlySet<number>
   selectedCellId: string | null
   onSelectCell: (cellId: string) => void
   layers?: MapLayers
@@ -36,6 +37,7 @@ interface Props {
   focus?: { cellId: string; nonce: number } | null
 }
 
+const NO_NEW_REPORTS: ReadonlySet<number> = new Set()
 const ALL_LAYERS: MapLayers = { cells: true, reports: true, barrios: true }
 
 function toggle(map: L.Map, layer: L.Layer | null, visible: boolean) {
@@ -48,15 +50,23 @@ function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 }
 
-function reportPopup(report: Report): string {
-  const when = new Date(report.created_at).toLocaleString('es-CO')
+function reportPopup(report: Report, isNew: boolean): string {
+  const when = new Date(report.created_at).toLocaleString('es-CO', { timeZone: 'America/Bogota' })
+  const severity = report.severity === 'grave' ? 'Grave' : report.severity === 'leve' ? 'Leve' : 'Sin estimación'
   return `
-    <div class="report-popup">
+    <div class="report-popup map-report-preview">
       <img src="${escapeHtml(report.photo_url)}" alt="Foto del reporte en ${escapeHtml(report.barrio)}" />
-      <p><b>${LABEL_TEXT[report.label]}</b> · ${escapeHtml(report.barrio)}</p>
-      <p><span class="chip result-${report.result}">${RESULT_TEXT[report.result]}</span>
-         confianza ${formatConfidence(report.confidence)}</p>
-      <p class="muted">${escapeHtml(when)}</p>
+      <div class="map-report-preview-body">
+        ${isNew ? '<span class="map-report-new">Nueva alerta</span>' : ''}
+        <strong>${LABEL_TEXT[report.label]}</strong>
+        <span>${escapeHtml(report.barrio)} · ${escapeHtml(when)}</span>
+        <span class="chip result-${report.result}">${RESULT_TEXT[report.result]}</span>
+        <dl>
+          <dt>Confianza de la IA</dt><dd>${formatConfidence(report.confidence)}</dd>
+          <dt>Gravedad estimada</dt><dd>${severity}</dd>
+          <dt>Riesgo al reportar</dt><dd>${report.predicted_level}</dd>
+        </dl>
+      </div>
     </div>`
 }
 
@@ -64,6 +74,7 @@ export function RiskMap({
   barrios,
   risk,
   reports,
+  newReportIds = NO_NEW_REPORTS,
   selectedCellId,
   onSelectCell,
   layers = ALL_LAYERS,
@@ -195,11 +206,23 @@ export function RiskMap({
         popupAnchor: [0, -42],
         tooltipAnchor: [0, -38],
       })
-      L.marker(center, { icon, title: `${LABEL_TEXT[report.label]} en ${report.barrio}` })
-        .bindPopup(reportPopup(report), { maxWidth: 260 })
+      const isNew = newReportIds.has(report.id)
+      const details = reportPopup(report, isNew)
+      const marker = L.marker(center, { icon, alt: `${LABEL_TEXT[report.label]} en ${report.barrio}` })
+        .bindTooltip(details, { className: 'map-report-tooltip', direction: 'top', opacity: 1 })
+        .bindPopup(details, { maxWidth: 280 })
         .addTo(group)
+      marker.on('popupopen', () => marker.closeTooltip())
+      if (isNew) {
+        L.marker(center, {
+          icon: L.divIcon({ className: 'map-report-alert-dot', iconSize: [13, 13], iconAnchor: [-11, 44] }),
+          interactive: false,
+          keyboard: false,
+          zIndexOffset: 1000,
+        }).addTo(group)
+      }
     }
-  }, [reports, risk])
+  }, [reports, risk, newReportIds])
 
   useEffect(() => {
     layersRef.current = layers
