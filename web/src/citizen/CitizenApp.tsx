@@ -73,11 +73,15 @@ export default function CitizenApp() {
   const [config, setConfig] = useState<AppConfig | null>(null)
   const [barrios, setBarrios] = useState<Barrios | null>(null)
   const [scenario, setScenario] = useState<Scenario>(REAL_FORECAST)
-  const [extra24hMm, setExtra24hMm] = useState<number | null>(null)
+  const [simulatedNowMm, setSimulatedNowMm] = useState<number | null>(null)
+  const [useSharedScenario, setUseSharedScenario] = useState(false)
   const [rainInput, setRainInput] = useState('60')
   const mapScenario = useMemo(
-    () => extra24hMm === null ? scenario : { ...REAL_FORECAST, extra24hMm },
-    [scenario, extra24hMm],
+    () => {
+      if (simulatedNowMm !== null) return { ...REAL_FORECAST, simulatedNowMm }
+      return useSharedScenario ? scenario : REAL_FORECAST
+    },
+    [scenario, simulatedNowMm, useSharedScenario],
   )
   const [weatherVersion, setWeatherVersion] = useState(0)
   const [risk, setRisk] = useState<RiskResponse | null>(null)
@@ -207,7 +211,7 @@ export default function CitizenApp() {
   const barrioNames = Object.fromEntries(
     (barrios?.features ?? []).map((f) => [f.properties.barrio_id, f.properties.name]),
   )
-  const simulated = Boolean(risk?.extra_24h_mm || risk?.extra_rain_mm || risk?.month_rain_mm != null)
+  const simulated = Boolean(risk?.simulated_now_mm || risk?.extra_rain_mm || risk?.month_rain_mm != null)
   const weather = risk?.weather_24h
 
   useEffect(() => {
@@ -368,8 +372,8 @@ export default function CitizenApp() {
         />
         {simulated && (
           <div className="scenario-banner" role="status">
-            {risk?.extra_24h_mm
-              ? `Simulación personal · ${risk.extra_24h_mm} mm extra en 24 horas`
+            {risk?.simulated_now_mm
+              ? `Simulación personal · ${risk.simulated_now_mm} mm de lluvia hipotética ahora`
               : `Escenario compartido · ${risk?.extra_rain_mm ?? 0} mm extra en 3 días`}
             {risk?.month_rain_mm != null && ` · ${risk.month_rain_mm} mm el último mes`}
           </div>
@@ -428,20 +432,26 @@ export default function CitizenApp() {
 
         <section className="card">
           <h2>Simular lluvia</h2>
-          <p className="muted small">Suma lluvia a las próximas 24 horas del pronóstico real de Pamplona. Solo cambia tu mapa.</p>
+          <p className="muted small">Prueba cómo cambiaría el riesgo si cayera un aguacero ahora. El pronóstico real sigue visible.</p>
           <form className="rain-simulator" onSubmit={(event) => {
             event.preventDefault()
             const amount = Number(rainInput)
-            if (Number.isFinite(amount) && amount >= 1 && amount <= 300) setExtra24hMm(amount)
+            if (Number.isFinite(amount) && amount >= 1 && amount <= 300) setSimulatedNowMm(amount)
           }}>
-            <label htmlFor="rain-extra">Lluvia adicional (mm)</label>
+            <label htmlFor="rain-extra">Lluvia simulada ahora (mm)</label>
             <input id="rain-extra" type="number" min="1" max="300" step="1" required value={rainInput} onChange={(event) => setRainInput(event.target.value)} />
             <button type="submit" className="button primary">Simular</button>
-            {extra24hMm !== null && <button type="button" className="button" onClick={() => setExtra24hMm(null)}>Quitar simulación</button>}
+            {simulatedNowMm !== null && <button type="button" className="button" onClick={() => setSimulatedNowMm(null)}>Quitar simulación</button>}
           </form>
-          {risk?.extra_24h_mm && weather?.next_24h_mm != null ? (
-            <p className="small" role="status">{(weather.next_24h_mm + risk.extra_24h_mm).toFixed(1)} mm en 24 h bajo la simulación.</p>
-          ) : null}
+          {!sameScenario(scenario, REAL_FORECAST) && (
+            <label className="location-consent">
+              <input type="checkbox" checked={useSharedScenario && simulatedNowMm === null} onChange={(event) => {
+                setSimulatedNowMm(null)
+                setUseSharedScenario(event.target.checked)
+              }} />
+              Ver el escenario de administración
+            </label>
+          )}
         </section>
 
         {risk && (
@@ -453,7 +463,7 @@ export default function CitizenApp() {
                 <LevelChip level={risk.trigger.level} />
                 <p className="muted small">
                   {risk.trigger.rainfall_drives_level
-                    ? 'El acumulado previsto elevó el nivel según los umbrales de lluvia de referencia.'
+                    ? 'La lluvia elevó el nivel según los umbrales de acumulación de referencia.'
                     : 'Cuánto aumenta la lluvia el riesgo de deslizamiento hoy.'}
                 </p>
               </div>

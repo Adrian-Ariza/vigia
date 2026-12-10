@@ -30,7 +30,6 @@ class ShortForecast:
     next_24h_mm: float | None
     peak_hour_mm: float | None
     max_hour_probability: int | None
-    hours_today: float
 
 
 def parse_short_forecast(payload: dict[str, Any]) -> ShortForecast | None:
@@ -41,23 +40,35 @@ def parse_short_forecast(payload: dict[str, Any]) -> ShortForecast | None:
     hourly = payload.get("hourly") or {}
     end = current_time + dt.timedelta(hours=24)
     times = hourly.get("time") or []
-    upcoming = [
-        i for i, time in enumerate(times) if current_time < dt.datetime.fromisoformat(time) <= end
+    hours: list[tuple[int, float]] = []
+    for index, hour in enumerate(times):
+        hour_end = dt.datetime.fromisoformat(hour)
+        hour_start = hour_end - dt.timedelta(hours=1)
+        overlap = min(hour_end, end) - max(hour_start, current_time)
+        if overlap > dt.timedelta():
+            hours.append((index, overlap.total_seconds() / 3600))
+
+    precipitation = hourly.get("precipitation") or []
+    probabilities = hourly.get("precipitation_probability") or []
+    rain = [
+        (float(precipitation[i]), fraction)
+        for i, fraction in hours
+        if i < len(precipitation) and precipitation[i] is not None
     ]
-
-    def values(name: str) -> list[float]:
-        column = hourly.get(name) or []
-        return [float(column[i]) for i in upcoming if i < len(column) and column[i] is not None]
-
-    rain = values("precipitation")
-    probabilities = values("precipitation_probability")
+    chances = [
+        int(probabilities[i])
+        for i, _ in hours
+        if i < len(probabilities) and probabilities[i] is not None
+    ]
+    complete = sum(fraction for _, fraction in hours) == 24
     return ShortForecast(
         current_mm=current.get("precipitation"),
         current_interval_minutes=current["interval"] // 60 if current.get("interval") else None,
-        next_24h_mm=round(sum(rain), 1) if len(rain) == 24 else None,
-        peak_hour_mm=max(rain) if len(rain) == 24 else None,
-        max_hour_probability=int(max(probabilities)) if len(probabilities) == 24 else None,
-        hours_today=24 - current_time.hour - current_time.minute / 60,
+        next_24h_mm=round(sum(mm * fraction for mm, fraction in rain), 1)
+        if complete and len(rain) == len(hours)
+        else None,
+        peak_hour_mm=max(mm for mm, _ in rain) if complete and len(rain) == len(hours) else None,
+        max_hour_probability=max(chances) if complete and len(chances) == len(hours) else None,
     )
 
 

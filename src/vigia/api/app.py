@@ -71,7 +71,7 @@ LABEL_TEXT = {"derrumbe": "Derrumbe", "inundacion": "Inundación", "incendio": "
 DETECTED = {"derrumbe": "detectado", "inundacion": "detectada", "incendio": "detectado"}
 SEVERITY_TEXT = {"leve": "baja", "grave": "alta"}
 
-Extra24h = Query(0.0, ge=0.0, le=MAX_EXTRA_RAIN_MM)
+SimulatedNow = Query(0.0, ge=0.0, le=MAX_EXTRA_RAIN_MM)
 ExtraRain = Query(0.0, ge=0.0, le=MAX_EXTRA_RAIN_MM, description="Lluvia extra en 3 días (mm)")
 MonthRain = Query(
     None, ge=0.0, le=MAX_MONTH_RAIN_MM, description="Lluvia supuesta del mes anterior (mm)"
@@ -242,11 +242,11 @@ def create_app(
     def risk(
         extra_rain_mm: float = ExtraRain,
         month_rain_mm: float | None = MonthRain,
-        extra_24h_mm: float = Extra24h,
+        simulated_now_mm: float = SimulatedNow,
     ) -> dict[str, Any]:
         try:
             return risk_service.risk(
-                extra_rain_mm, month_rain_mm, store.recent(), extra_24h_mm=extra_24h_mm
+                extra_rain_mm, month_rain_mm, store.recent(), simulated_now_mm=simulated_now_mm
             )
         except RuntimeError as error:
             raise HTTPException(status_code=503, detail=str(error)) from error
@@ -256,11 +256,15 @@ def create_app(
         cell_id: str,
         extra_rain_mm: float = ExtraRain,
         month_rain_mm: float | None = MonthRain,
-        extra_24h_mm: float = Extra24h,
+        simulated_now_mm: float = SimulatedNow,
     ) -> dict[str, Any]:
         try:
             return risk_service.explain(
-                cell_id, extra_rain_mm, month_rain_mm, store.recent(), extra_24h_mm=extra_24h_mm
+                cell_id,
+                extra_rain_mm,
+                month_rain_mm,
+                store.recent(),
+                simulated_now_mm=simulated_now_mm,
             )
         except KeyError as error:
             raise HTTPException(status_code=404, detail=f"Unknown cell {cell_id}") from error

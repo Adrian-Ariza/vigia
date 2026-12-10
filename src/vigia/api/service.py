@@ -8,7 +8,6 @@ import json
 import threading
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass
-from datetime import timedelta
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -93,7 +92,7 @@ def trigger_features(
     series: RainSeries,
     extra_rain_mm: float,
     month_rain_mm: float | None = None,
-    extra_24h_mm: float = 0.0,
+    simulated_now_mm: float = 0.0,
 ) -> dict[str, float]:
     """Features for today.
 
@@ -105,14 +104,11 @@ def trigger_features(
         raise ValueError(f"extra_rain_mm must be between 0 and {MAX_EXTRA_RAIN_MM}")
     if month_rain_mm is not None and not 0 <= month_rain_mm <= MAX_MONTH_RAIN_MM:
         raise ValueError(f"month_rain_mm must be between 0 and {MAX_MONTH_RAIN_MM}")
-    if not 0 <= extra_24h_mm <= MAX_EXTRA_RAIN_MM:
-        raise ValueError(f"extra_24h_mm must be between 0 and {MAX_EXTRA_RAIN_MM}")
+    if not 0 <= simulated_now_mm <= MAX_EXTRA_RAIN_MM:
+        raise ValueError(f"simulated_now_mm must be between 0 and {MAX_EXTRA_RAIN_MM}")
     precipitation = series.precipitation_mm.copy()
-    if extra_24h_mm:
-        today_fraction = series.short_forecast.hours_today / 24 if series.short_forecast else 1.0
-        precipitation[series.dates.index(series.today)] += extra_24h_mm * today_fraction
-        tomorrow = series.today + timedelta(days=1)
-        precipitation[series.dates.index(tomorrow)] += extra_24h_mm * (1 - today_fraction)
+    if simulated_now_mm:
+        precipitation[series.dates.index(series.today)] += simulated_now_mm
     daily = pd.DataFrame({"date": pd.to_datetime(series.dates), "precipitation_mm": precipitation})
     table = rain_features(daily).set_index("date")
     row = table.loc[pd.Timestamp(series.today), list(TRIGGER_FEATURES)].to_numpy(dtype=float)
@@ -204,10 +200,10 @@ class RiskService:
         self,
         extra_rain_mm: float = 0.0,
         month_rain_mm: float | None = None,
-        extra_24h_mm: float = 0.0,
+        simulated_now_mm: float = 0.0,
     ) -> tuple[Trigger, RainSeries]:
         series = self._forecast.get()
-        features = trigger_features(series, extra_rain_mm, month_rain_mm, extra_24h_mm)
+        features = trigger_features(series, extra_rain_mm, month_rain_mm, simulated_now_mm)
         matrix = xgb.DMatrix(np.array([[features[n] for n in TRIGGER_FEATURES]]))
         index = float(self._booster.predict(matrix)[0])
         contributions = self._booster.predict(matrix, pred_contribs=True)[0][:-1]
@@ -219,8 +215,13 @@ class RiskService:
             for label, value in sorted(merged.items(), key=lambda i: abs(i[1]), reverse=True)[:3]
         ]
         level = level_from_thresholds(index, self.thresholds["medium"], self.thresholds["high"])
+        short = series.short_forecast
+        recent_and_next = (short.current_mm or 0.0) + (short.next_24h_mm or 0.0) if short else 0.0
+        rainfall_input = recent_and_next + simulated_now_mm
+        if extra_rain_mm or month_rain_mm is not None:
+            rainfall_input = max(rainfall_input, features["rain_window_mm"])
         rainfall_level = (
-            level_from_thresholds(features["rain_window_mm"], *self.rainfall_thresholds)
+            level_from_thresholds(rainfall_input, *self.rainfall_thresholds)
             if self.rainfall_thresholds
             else None
         )
@@ -252,9 +253,9 @@ class RiskService:
         month_rain_mm: float | None = None,
         reports: Sequence[Report] = (),
         *,
-        extra_24h_mm: float = 0.0,
+        simulated_now_mm: float = 0.0,
     ) -> dict[str, Any]:
-        trigger, series = self.trigger(extra_rain_mm, month_rain_mm, extra_24h_mm)
+        trigger, series = self.trigger(extra_rain_mm, month_rain_mm, simulated_now_mm)
         events, raised = self.report_effects(reports)
         features = []
         summary: dict[str, dict[str, int]] = {}
@@ -290,7 +291,7 @@ class RiskService:
             "rain_source": series.source,
             "rain_fetched_at": series.fetched_at,
             "weather_24h": asdict(series.short_forecast) if series.short_forecast else None,
-            "extra_24h_mm": extra_24h_mm,
+            "simulated_now_mm": simulated_now_mm,
             "extra_rain_mm": extra_rain_mm,
             "month_rain_mm": month_rain_mm,
             "rain": {k: round(v, 1) for k, v in trigger.features.items() if k.endswith("_mm")},
@@ -312,13 +313,13 @@ class RiskService:
         month_rain_mm: float | None = None,
         reports: Sequence[Report] = (),
         *,
-        extra_24h_mm: float = 0.0,
+        simulated_now_mm: float = 0.0,
     ) -> dict[str, Any]:
         cell = self._cells_by_id.get(cell_id)
         if cell is None:
             raise KeyError(cell_id)
         props = cell["properties"]
-        trigger, _ = self.trigger(extra_rain_mm, month_rain_mm, extra_24h_mm)
+        trigger, _ = self.trigger(extra_rain_mm, month_rain_mm, simulated_now_mm)
         model_level = combine(props["susceptibility_level"], trigger.level)
         events, raised = self.report_effects(reports)
         terrain = props["terrain_factors"]
@@ -339,7 +340,7 @@ class RiskService:
             risk = model_level
             report_text = ""
         rainfall_note = (
-            " El acumulado previsto supera el umbral de lluvia de referencia."
+            " La lluvia supera el umbral de acumulación de referencia."
             if trigger.rainfall_drives_level
             else ""
         )
