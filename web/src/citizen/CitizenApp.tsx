@@ -99,6 +99,7 @@ export default function CitizenApp() {
   const [layers, setLayers] = useState<MapLayers>({ cells: true, reports: true, barrios: true })
   const [position, setPosition] = useState<MapPosition | null>(null)
   const [locationFocus, setLocationFocus] = useState(0)
+  const [mapWarningHost, setMapWarningHost] = useState<HTMLDivElement | null>(null)
   const [tracking, setTracking] = useState(false)
   const [realRisk, setRealRisk] = useState<RiskResponse | null>(null)
   const centerLocation = useCallback(() => setLocationFocus((value) => value + 1), [])
@@ -378,6 +379,7 @@ export default function CitizenApp() {
             {risk?.month_rain_mm != null && ` · ${risk.month_rain_mm} mm el último mes`}
           </div>
         )}
+        <div className="map-location-warning" ref={setMapWarningHost} />
         {config?.bot_url && <BotPoster botUrl={config.bot_url} />}
         {toast && toast.label !== 'ninguno' && (
           <div className="toast" role="status">
@@ -397,6 +399,7 @@ export default function CitizenApp() {
         <LocationCard
           risk={simulated ? realRisk : risk}
           demonstrationRisk={risk}
+          mapWarningHost={mapWarningHost}
           onDemonstrateRain={() => {
             setRainInput('80')
             setSimulatedNowMm(80)

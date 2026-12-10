@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { Position } from 'geojson'
 import type { Level, RiskResponse } from '../api'
 
@@ -42,6 +43,7 @@ function loadLastPosition(): MapPosition | null {
 interface Props {
   risk: RiskResponse | null
   demonstrationRisk: RiskResponse | null
+  mapWarningHost: HTMLDivElement | null
   onDemonstrateRain: () => void
   onPosition: (position: MapPosition | null) => void
   onCenter: () => void
@@ -49,7 +51,7 @@ interface Props {
 }
 
 export function LocationCard({
-  risk, demonstrationRisk, onDemonstrateRain, onPosition, onCenter, onTracking,
+  risk, demonstrationRisk, mapWarningHost, onDemonstrateRain, onPosition, onCenter, onTracking,
 }: Props) {
   const [enabled, setEnabled] = useState(false)
   const [remember, setRemember] = useState(false)
@@ -68,6 +70,21 @@ export function LocationCard({
   })
   const level = cell?.properties.risk_level
   const checkpoint = demo ? demoLast : last
+  const locationReady = Boolean(position && !error && (enabled || demo))
+  const warningLevel = locationReady && position && position.accuracy <= 100
+    && (level === 'alto' || level === 'medio') ? level : null
+  const warningTitle = warningLevel ? `Advertencia: riesgo ${warningLevel} de deslizamiento` : ''
+  const warningContext = demo ? 'Ubicación simulada · aviso de prueba' : 'En tu ubicación estimada'
+  const warning = warningLevel && (
+    <>
+      <span className="location-warning-icon" aria-hidden="true">!</span>
+      <div>
+        <strong>{warningTitle}</strong>
+        <span>{warningContext}</span>
+        {!demo && warningLevel === 'alto' && <span>Si hay una emergencia, llama al 123.</span>}
+      </div>
+    </>
+  )
   const demoCells = DEMO_LEVELS.map((riskLevel) =>
     demonstrationRisk?.cells.features.find((feature) => feature.properties.risk_level === riskLevel),
   )
@@ -225,13 +242,20 @@ export function LocationCard({
       </details>
       {enabled && !position && !error && <p className="small" role="status">Buscando tu ubicación…</p>}
       {error && <p className="small" role="status">{error}</p>}
-      {(enabled || demo) && position && !error && (
-        <p className={`location-status location-${level ?? 'unknown'}`} role={level === 'alto' ? 'alert' : 'status'}>
+      {warningLevel && (
+        <div className={`location-warning warning-${warningLevel}`} role={warningLevel === 'alto' ? 'alert' : 'status'}>
+          {warning}
+        </div>
+      )}
+      {warningLevel && mapWarningHost && createPortal(
+        <div className={`location-warning warning-${warningLevel}`} aria-hidden="true">{warning}</div>,
+        mapWarningHost,
+      )}
+      {locationReady && position && !warningLevel && (
+        <p className={`location-status location-${level ?? 'unknown'}`} role="status">
           {demo && <strong>Ubicación simulada · </strong>}
           {!evaluatedRisk ? 'Evaluando el riesgo…'
             : position.accuracy > 100 ? 'La ubicación tiene poca precisión para evaluar tu cuadra.'
-            : level === 'alto' ? demo ? 'Riesgo alto de deslizamiento en la cuadra de prueba.' : 'Riesgo alto de deslizamiento en tu ubicación estimada. Si hay una emergencia, llama al 123.'
-            : level === 'medio' ? 'Riesgo medio de deslizamiento en tu ubicación estimada.'
             : level === 'bajo' ? 'Riesgo bajo de deslizamiento en tu ubicación estimada.'
             : 'Tu ubicación estimada está fuera de las celdas evaluadas.'}
         </p>
