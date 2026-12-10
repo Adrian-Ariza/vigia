@@ -1,17 +1,17 @@
 {
   "photos": 73,
   "skipped": [],
-  "accuracy": 0.877,
+  "accuracy": 0.945,
   "per_class": {
     "derrumbe": {
       "support": 13,
-      "recall": 1.0,
-      "precision": 0.619
+      "recall": 0.923,
+      "precision": 1.0
     },
     "inundacion": {
       "support": 17,
-      "recall": 0.941,
-      "precision": 0.941
+      "recall": 0.824,
+      "precision": 1.0
     },
     "incendio": {
       "support": 9,
@@ -20,77 +20,50 @@
     },
     "ninguno": {
       "support": 34,
-      "recall": 0.765,
-      "precision": 1.0
+      "recall": 1.0,
+      "precision": 0.895
     }
   },
   "event_vs_none": {
-    "events_detected_as_some_event": "39/39",
-    "normal_photos_flagged_as_event": "8/34"
+    "events_detected_as_some_event": "35/39",
+    "normal_photos_flagged_as_event": "0/34"
+  },
+  "published_as_reliable_at_0.6": {
+    "events_with_the_right_class": "34/39",
+    "normal_photos": "0/34"
   },
   "confusion": {
-    "derrumbe->derrumbe": 13,
+    "derrumbe->derrumbe": 12,
+    "derrumbe->ninguno": 1,
     "incendio->incendio": 9,
-    "inundacion->derrumbe": 1,
-    "inundacion->inundacion": 16,
-    "ninguno->derrumbe": 7,
-    "ninguno->inundacion": 1,
-    "ninguno->ninguno": 26
+    "inundacion->inundacion": 14,
+    "inundacion->ninguno": 3,
+    "ninguno->ninguno": 34
   },
   "mistakes": [
     {
+      "file": "derrumbe/Paraje_Cocuy_1.JPG",
+      "truth": "derrumbe",
+      "predicted": "ninguno",
+      "confidence": 0.7744
+    },
+    {
+      "file": "inundacion/A_rainy_sunday.jpg",
+      "truth": "inundacion",
+      "predicted": "ninguno",
+      "confidence": 0.8162
+    },
+    {
+      "file": "inundacion/Bad_Roads.jpg",
+      "truth": "inundacion",
+      "predicted": "ninguno",
+      "confidence": 0.4603
+    },
+    {
       "file": "inundacion/Aguas_Calientes2.JPG",
       "truth": "inundacion",
-      "predicted": "derrumbe",
-      "confidence": 0.7754
-    },
-    {
-      "file": "ninguno/-selfie__15076638504_.jpg",
-      "truth": "ninguno",
-      "predicted": "derrumbe",
-      "confidence": 0.5069
-    },
-    {
-      "file": "derrumbe/Peru_-_Trekking_from_Santa_Teresa_006_-_Hidroelectrica_station__8296467021_.jpg",
-      "truth": "ninguno",
-      "predicted": "derrumbe",
-      "confidence": 0.933
-    },
-    {
-      "file": "derrumbe/Yungay_Memorial_Peru.JPG",
-      "truth": "ninguno",
-      "predicted": "derrumbe",
-      "confidence": 0.6142
-    },
-    {
-      "file": "derrumbe/Yungay__1980.jpg",
-      "truth": "ninguno",
-      "predicted": "derrumbe",
-      "confidence": 0.582
-    },
-    {
-      "file": "derrumbe/Bartolome_coast__Galapagos.jpg",
-      "truth": "ninguno",
-      "predicted": "derrumbe",
-      "confidence": 0.7725
-    },
-    {
-      "file": "incendio/Fire_Near_Cerro_Pach_n__2025_04_16-17_Pachon_Fire_06-CC_.jpg",
-      "truth": "ninguno",
-      "predicted": "derrumbe",
-      "confidence": 0.6834
-    },
-    {
-      "file": "incendio/Salto_Grande__r_o_Paine.JPG",
-      "truth": "ninguno",
-      "predicted": "derrumbe",
-      "confidence": 0.4538
-    },
-    {
-      "file": "inundacion/Merino_con_agricultores_del_comit__de_productores_de_Pl_tano-Tumbes__6881855456_",
-      "truth": "ninguno",
-      "predicted": "inundacion",
-      "confidence": 0.5706
+      "predicted": "ninguno",
+      "confidence": 0.5698
     }
   ]
 }

@@ -1,0 +1,1852 @@
+{
+ "description": "Human review of the Commons photos: only these titles are used. Rejected photos were maps, satellite images, charts, aftermath without fire/water/debris, or ambiguous scenes.",
+ "commons_train": [
+  {
+   "title": "File:Angra dos Reis-Morro da Carioca-2010-01-04.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Angra_dos_Reis-Morro_da_Carioca-2010-01-04.jpg"
+  },
+  {
+   "title": "File:Avenida Niemeyer Interdição 01.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Avenida_Niemeyer_Interdi__o_01.jpg"
+  },
+  {
+   "title": "File:Avenida Niemeyer Interdição 02.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Avenida_Niemeyer_Interdi__o_02.jpg"
+  },
+  {
+   "title": "File:Deslizamento em Itamambuca.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Deslizamento_em_Itamambuca.jpg"
+  },
+  {
+   "title": "File:Deslizamento.JPG",
+   "label": "derrumbe",
+   "file": "derrumbe/Deslizamento.JPG"
+  },
+  {
+   "title": "File:Emergência - Chuvas no litoral norte Ubatuba (52698175677).jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Emerg_ncia_-_Chuvas_no_litoral_norte_Ubatuba__52698175677_.jpg"
+  },
+  {
+   "title": "File:Emergência - Chuvas no litoral norte Ubatuba (52698176257).jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Emerg_ncia_-_Chuvas_no_litoral_norte_Ubatuba__52698176257_.jpg"
+  },
+  {
+   "title": "File:2021 floods in Unzen, Nagasaki, Japan.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/2021_floods_in_Unzen__Nagasaki__Japan.jpg"
+  },
+  {
+   "title": "File:Amami heavy rain 2010 at Tatsugo.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Amami_heavy_rain_2010_at_Tatsugo.jpg"
+  },
+  {
+   "title": "File:Landslide at Teniya Coast, Nago 202609.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Landslide_at_Teniya_Coast__Nago_202609.jpg"
+  },
+  {
+   "title": "File:Mount Ohachi.JPG",
+   "label": "derrumbe",
+   "file": "derrumbe/Mount_Ohachi.JPG"
+  },
+  {
+   "title": "File:Mudslide R477 a1.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Mudslide_R477_a1.jpg"
+  },
+  {
+   "title": "File:Mudslide R477 a2.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Mudslide_R477_a2.jpg"
+  },
+  {
+   "title": "File:Debris fan Furlo.JPG",
+   "label": "derrumbe",
+   "file": "derrumbe/Debris_fan_Furlo.JPG"
+  },
+  {
+   "title": "File:Frana di Corniolo 28 Marzo 2010 - panoramio.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Frana_di_Corniolo_28_Marzo_2010_-_panoramio.jpg"
+  },
+  {
+   "title": "File:Frana di montaguto.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Frana_di_montaguto.jpg"
+  },
+  {
+   "title": "File:Frana nocera.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Frana_nocera.jpg"
+  },
+  {
+   "title": "File:Frana.jpeg",
+   "label": "derrumbe",
+   "file": "derrumbe/Frana.jpeg"
+  },
+  {
+   "title": "File:Jalan Longsor.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Jalan_Longsor.jpg"
+  },
+  {
+   "title": "File:Kondisi pascagempa di Malampah, Tigo Nagari, Pasaman.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Kondisi_pascagempa_di_Malampah__Tigo_Nagari__Pasaman.jpg"
+  },
+  {
+   "title": "File:Korpasgat Evacuates Victims of the West Bandung Landslide.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Korpasgat_Evacuates_Victims_of_the_West_Bandung_Landslide.jpg"
+  },
+  {
+   "title": "File:Landslide in North Tapanuli following heavy rainfall.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Landslide_in_North_Tapanuli_following_heavy_rainfall.jpg"
+  },
+  {
+   "title": "File:Longsor Sumedang, Jawa Barat.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Longsor_Sumedang__Jawa_Barat.jpg"
+  },
+  {
+   "title": "File:Nganjuk landslide.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Nganjuk_landslide.jpg"
+  },
+  {
+   "title": "File:Searching victims using shovel mud truck.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Searching_victims_using_shovel_mud_truck.jpg"
+  },
+  {
+   "title": "File:2018 Naga Landslide Aerial Survey - OPAV (2).jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/2018_Naga_Landslide_Aerial_Survey_-_OPAV__2_.jpg"
+  },
+  {
+   "title": "File:2018 Naga Landslide Aerial Survey - OPAV.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/2018_Naga_Landslide_Aerial_Survey_-_OPAV.jpg"
+  },
+  {
+   "title": "File:2026 Mindanao earthquake landslide.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/2026_Mindanao_earthquake_landslide.jpg"
+  },
+  {
+   "title": "File:Earthslide partially blocking Puray-Mascap Road, Rizal Province, Philippines.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Earthslide_partially_blocking_Puray-Mascap_Road__Rizal_Province__Philippines.jpg"
+  },
+  {
+   "title": "File:Landslidephilippines.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Landslidephilippines.jpg"
+  },
+  {
+   "title": "File:Scarp of the 2018 Ucab Earthslide in Itogon, Benguet, Philippines.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Scarp_of_the_2018_Ucab_Earthslide_in_Itogon__Benguet__Philippines.jpg"
+  },
+  {
+   "title": "File:Frontloaderorange.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Frontloaderorange.jpg"
+  },
+  {
+   "title": "File:Jimmy Smith Lake Landslide.JPG",
+   "label": "derrumbe",
+   "file": "derrumbe/Jimmy_Smith_Lake_Landslide.JPG"
+  },
+  {
+   "title": "File:Oregon highway 6 slide (13435712575).jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Oregon_highway_6_slide__13435712575_.jpg"
+  },
+  {
+   "title": "File:2007 08 20 China Xinjiang Karakoram Highway Kashgar to Tashkurgan IMG 7053.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/2007_08_20_China_Xinjiang_Karakoram_Highway_Kashgar_to_Tashkurgan_IMG_7053.jpg"
+  },
+  {
+   "title": "File:202309 Site of the 814 Landslide near Aidai.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/202309_Site_of_the_814_Landslide_near_Aidai.jpg"
+  },
+  {
+   "title": "File:Landslide protection1 China.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Landslide_protection1_China.jpg"
+  },
+  {
+   "title": "File:Shau Kei Wan Landslide 20230908.png",
+   "label": "derrumbe",
+   "file": "derrumbe/Shau_Kei_Wan_Landslide_20230908.png"
+  },
+  {
+   "title": "File:滑坡 - Landslide - 2012.10 - panoramio.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/___-_Landslide_-_2012.10_-_panoramio.jpg"
+  },
+  {
+   "title": "File:Rotational landslide viewed from on the way to the Giant Camphor Tree in Shenmu Village in the afternoon on 10 July 2021.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Rotational_landslide_viewed_from_on_the_way_to_the_Giant_Camphor_Tree_in_Shenmu_Village_in"
+  },
+  {
+   "title": "File:Taiwan centralrange landslide1.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Taiwan_centralrange_landslide1.jpg"
+  },
+  {
+   "title": "File:Wugan River Overlook.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Wugan_River_Overlook.jpg"
+  },
+  {
+   "title": "File:Emergência - Chuvas no litoral norte Ubatuba (52698220337).jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Emerg_ncia_-_Chuvas_no_litoral_norte_Ubatuba__52698220337_.jpg"
+  },
+  {
+   "title": "File:Emergência - Chuvas no litoral norte Ubatuba (52698736116).jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Emerg_ncia_-_Chuvas_no_litoral_norte_Ubatuba__52698736116_.jpg"
+  },
+  {
+   "title": "File:Governador Tarcísio de Freitas Sobrevoa área atingida ao lado do Procurador Sarrubbo (52706471657).jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Governador_Tarc_sio_de_Freitas_Sobrevoa__rea_atingida_ao_lado_do_Procurador_Sarrubbo__5270"
+  },
+  {
+   "title": "File:IBPA 3705 - Equipes do Estado e da prefeitura trabalham para auxiliar - 2017-06-08 - Joel Vargas-PMPA.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/IBPA_3705_-_Equipes_do_Estado_e_da_prefeitura_trabalham_para_auxiliar_-_2017-06-08_-_Joel_"
+  },
+  {
+   "title": "File:On the Road to Mount Chokai-06.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/On_the_Road_to_Mount_Chokai-06.jpg"
+  },
+  {
+   "title": "File:On the Road to Mount Chokai-07.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/On_the_Road_to_Mount_Chokai-07.jpg"
+  },
+  {
+   "title": "File:Giampilieri 4.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Giampilieri_4.jpg"
+  },
+  {
+   "title": "File:Giolica di Sotto 4.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Giolica_di_Sotto_4.jpg"
+  },
+  {
+   "title": "File:Landslide 3.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Landslide_3.jpg"
+  },
+  {
+   "title": "File:West Bandung landslide Operation Rescue.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/West_Bandung_landslide_Operation_Rescue.jpg"
+  },
+  {
+   "title": "File:West Bandung landslide Search and Rescue.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/West_Bandung_landslide_Search_and_Rescue.jpg"
+  },
+  {
+   "title": "File:West Bandung landslides evacuation 2026 (Wikinews).jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/West_Bandung_landslides_evacuation_2026__Wikinews_.jpg"
+  },
+  {
+   "title": "File:Yellowstone flood event 2022 North Entrance Road, Gardiner to Mammoth (4) (52146552964).jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Yellowstone_flood_event_2022_North_Entrance_Road__Gardiner_to_Mammoth__4___52146552964_.jp"
+  },
+  {
+   "title": "File:Alagação em Rio Branco (20) (50981553498).jpg",
+   "label": "inundacion",
+   "file": "inundacion/Alaga__o_em_Rio_Branco__20___50981553498_.jpg"
+  },
+  {
+   "title": "File:Alagação em Rio Branco (21) (50981553443).jpg",
+   "label": "inundacion",
+   "file": "inundacion/Alaga__o_em_Rio_Branco__21___50981553443_.jpg"
+  },
+  {
+   "title": "File:Alagação em Rio Branco (23) (50981553408).jpg",
+   "label": "inundacion",
+   "file": "inundacion/Alaga__o_em_Rio_Branco__23___50981553408_.jpg"
+  },
+  {
+   "title": "File:Alagação em Rio Branco (30) (50982366982).jpg",
+   "label": "inundacion",
+   "file": "inundacion/Alaga__o_em_Rio_Branco__30___50982366982_.jpg"
+  },
+  {
+   "title": "File:Alagação em Rio Branco (32) (50982259861).jpg",
+   "label": "inundacion",
+   "file": "inundacion/Alaga__o_em_Rio_Branco__32___50982259861_.jpg"
+  },
+  {
+   "title": "File:Alagação em Rio Branco (38) (50982366857).jpg",
+   "label": "inundacion",
+   "file": "inundacion/Alaga__o_em_Rio_Branco__38___50982366857_.jpg"
+  },
+  {
+   "title": "File:Alagação em Rio Branco (39) (50982259756).jpg",
+   "label": "inundacion",
+   "file": "inundacion/Alaga__o_em_Rio_Branco__39___50982259756_.jpg"
+  },
+  {
+   "title": "File:Alagação em Rio Branco (40) (50982366782).jpg",
+   "label": "inundacion",
+   "file": "inundacion/Alaga__o_em_Rio_Branco__40___50982366782_.jpg"
+  },
+  {
+   "title": "File:Alagação em Rio Branco (41) (50982366742).jpg",
+   "label": "inundacion",
+   "file": "inundacion/Alaga__o_em_Rio_Branco__41___50982366742_.jpg"
+  },
+  {
+   "title": "File:Alagação em Rio Branco (43) (50982259571).jpg",
+   "label": "inundacion",
+   "file": "inundacion/Alaga__o_em_Rio_Branco__43___50982259571_.jpg"
+  },
+  {
+   "title": "File:Alagação em Rio Branco (45) (50981552883).jpg",
+   "label": "inundacion",
+   "file": "inundacion/Alaga__o_em_Rio_Branco__45___50981552883_.jpg"
+  },
+  {
+   "title": "File:Alagação em Rio Branco (46) (50982366557).jpg",
+   "label": "inundacion",
+   "file": "inundacion/Alaga__o_em_Rio_Branco__46___50982366557_.jpg"
+  },
+  {
+   "title": "File:Alagação em Rio Branco (47) (50982366542).jpg",
+   "label": "inundacion",
+   "file": "inundacion/Alaga__o_em_Rio_Branco__47___50982366542_.jpg"
+  },
+  {
+   "title": "File:Alagação em Rio Branco (48) (50982366487).jpg",
+   "label": "inundacion",
+   "file": "inundacion/Alaga__o_em_Rio_Branco__48___50982366487_.jpg"
+  },
+  {
+   "title": "File:Alagação em Rio Branco (49) (50981552723).jpg",
+   "label": "inundacion",
+   "file": "inundacion/Alaga__o_em_Rio_Branco__49___50981552723_.jpg"
+  },
+  {
+   "title": "File:Alagação em Rio Branco (52) (50982259276).jpg",
+   "label": "inundacion",
+   "file": "inundacion/Alaga__o_em_Rio_Branco__52___50982259276_.jpg"
+  },
+  {
+   "title": "File:Alagação em Rio Branco (53) (50982366307).jpg",
+   "label": "inundacion",
+   "file": "inundacion/Alaga__o_em_Rio_Branco__53___50982366307_.jpg"
+  },
+  {
+   "title": "File:Crecida del rio en av libertador y corrientes 1958.jpg",
+   "label": "inundacion",
+   "file": "inundacion/Crecida_del_rio_en_av_libertador_y_corrientes_1958.jpg"
+  },
+  {
+   "title": "File:Inundación en Lujan 2014.jpg",
+   "label": "inundacion",
+   "file": "inundacion/Inundaci_n_en_Lujan_2014.jpg"
+  },
+  {
+   "title": "File:Recova Inundada.jpg",
+   "label": "inundacion",
+   "file": "inundacion/Recova_Inundada.jpg"
+  },
+  {
+   "title": "File:Torrential rain - Bahía Blanca - March 2025 - Cropped.jpg",
+   "label": "inundacion",
+   "file": "inundacion/Torrential_rain_-_Bah_a_Blanca_-_March_2025_-_Cropped.jpg"
+  },
+  {
+   "title": "File:Torrential rain - Bahía Blanca - March 2025.jpg",
+   "label": "inundacion",
+   "file": "inundacion/Torrential_rain_-_Bah_a_Blanca_-_March_2025.jpg"
+  },
+  {
+   "title": "File:Agua pasa.jpg",
+   "label": "inundacion",
+   "file": "inundacion/Agua_pasa.jpg"
+  },
+  {
+   "title": "File:Creciente Rio fuerte 2015, .jpg",
+   "label": "inundacion",
+   "file": "inundacion/Creciente_Rio_fuerte_2015__.jpg"
+  },
+  {
+   "title": "File:Creciente rio.jpg",
+   "label": "inundacion",
+   "file": "inundacion/Creciente_rio.jpg"
+  },
+  {
+   "title": "File:Día Lluvioso.JPG",
+   "label": "inundacion",
+   "file": "inundacion/D_a_Lluvioso.JPG"
+  },
+  {
+   "title": "File:El agua casi llega a los autos (4753904236).jpg",
+   "label": "inundacion",
+   "file": "inundacion/El_agua_casi_llega_a_los_autos__4753904236_.jpg"
+  },
+  {
+   "title": "File:EL CAZONES A PUNTO DE DESBORDO - panoramio.jpg",
+   "label": "inundacion",
+   "file": "inundacion/EL_CAZONES_A_PUNTO_DE_DESBORDO_-_panoramio.jpg"
+  },
+  {
+   "title": "File:El desagüe parecía fuente (4753903084).jpg",
+   "label": "inundacion",
+   "file": "inundacion/El_desag_e_parec_a_fuente__4753903084_.jpg"
+  },
+  {
+   "title": "File:Flooded street and vehicles.JPG",
+   "label": "inundacion",
+   "file": "inundacion/Flooded_street_and_vehicles.JPG"
+  },
+  {
+   "title": "File:Flooded Street, Playa del Carmen.jpg",
+   "label": "inundacion",
+   "file": "inundacion/Flooded_Street__Playa_del_Carmen.jpg"
+  },
+  {
+   "title": "File:Flooded Tulum - Tulum Maya site, QR.jpg",
+   "label": "inundacion",
+   "file": "inundacion/Flooded_Tulum_-_Tulum_Maya_site__QR.jpg"
+  },
+  {
+   "title": "File:Flooding Reflections - Playa del Carmen QR.jpg",
+   "label": "inundacion",
+   "file": "inundacion/Flooding_Reflections_-_Playa_del_Carmen_QR.jpg"
+  },
+  {
+   "title": "File:Huracan Karl (5000363800).jpg",
+   "label": "inundacion",
+   "file": "inundacion/Huracan_Karl__5000363800_.jpg"
+  },
+  {
+   "title": "File:Huracan Karl 4.jpg",
+   "label": "inundacion",
+   "file": "inundacion/Huracan_Karl_4.jpg"
+  },
+  {
+   "title": "File:Huracan Karl.jpg",
+   "label": "inundacion",
+   "file": "inundacion/Huracan_Karl.jpg"
+  },
+  {
+   "title": "File:Inundaciones por lluvias verano 2008 - panoramio.jpg",
+   "label": "inundacion",
+   "file": "inundacion/Inundaciones_por_lluvias_verano_2008_-_panoramio.jpg"
+  },
+  {
+   "title": "File:Inundación - panoramio.jpg",
+   "label": "inundacion",
+   "file": "inundacion/Inundaci_n_-_panoramio.jpg"
+  },
+  {
+   "title": "File:La calle comenzó a inundarse (4753263445).jpg",
+   "label": "inundacion",
+   "file": "inundacion/La_calle_comenz__a_inundarse__4753263445_.jpg"
+  },
+  {
+   "title": "File:La calle comenzó a inundarse (4753265797).jpg",
+   "label": "inundacion",
+   "file": "inundacion/La_calle_comenz__a_inundarse__4753265797_.jpg"
+  },
+  {
+   "title": "File:La calle comenzó a inundarse (4753267555).jpg",
+   "label": "inundacion",
+   "file": "inundacion/La_calle_comenz__a_inundarse__4753267555_.jpg"
+  },
+  {
+   "title": "File:A Flood in a barangay in tanay rizal.jpg",
+   "label": "inundacion",
+   "file": "inundacion/A_Flood_in_a_barangay_in_tanay_rizal.jpg"
+  },
+  {
+   "title": "File:A lahar on the east side of Pinatubo volcano.jpg",
+   "label": "inundacion",
+   "file": "inundacion/A_lahar_on_the_east_side_of_Pinatubo_volcano.jpg"
+  },
+  {
+   "title": "File:Children watching (7414532130).jpg",
+   "label": "inundacion",
+   "file": "inundacion/Children_watching__7414532130_.jpg"
+  },
+  {
+   "title": "File:Flood in the Philippines.jpg",
+   "label": "inundacion",
+   "file": "inundacion/Flood_in_the_Philippines.jpg"
+  },
+  {
+   "title": "File:Jade Rick Verdillo and Jamaica Aguilar walked down a knee-deep, flooded aisle in their wedding.jpg",
+   "label": "inundacion",
+   "file": "inundacion/Jade_Rick_Verdillo_and_Jamaica_Aguilar_walked_down_a_knee-deep__flooded_aisle_in_their_wed"
+  },
+  {
+   "title": "File:Milenyo hits Cavite (Eric James Sarmiento) - Flickr.jpg",
+   "label": "inundacion",
+   "file": "inundacion/Milenyo_hits_Cavite__Eric_James_Sarmiento__-_Flickr.jpg"
+  },
+  {
+   "title": "File:Typhoon Khanun (2023) ITCZ southwest monsoon (Guiguinto, Bulacan Province; 2023-08-01) E911a 13.jpg",
+   "label": "inundacion",
+   "file": "inundacion/Typhoon_Khanun__2023__ITCZ_southwest_monsoon__Guiguinto__Bulacan_Province__2023-08-01__E91"
+  },
+  {
+   "title": "File:Wading in floodwater.jpg",
+   "label": "inundacion",
+   "file": "inundacion/Wading_in_floodwater.jpg"
+  },
+  {
+   "title": "File:Alagação em Rio Branco (54) (50982366287).jpg",
+   "label": "inundacion",
+   "file": "inundacion/Alaga__o_em_Rio_Branco__54___50982366287_.jpg"
+  },
+  {
+   "title": "File:Alagação em Rio Branco (55) (50982259171).jpg",
+   "label": "inundacion",
+   "file": "inundacion/Alaga__o_em_Rio_Branco__55___50982259171_.jpg"
+  },
+  {
+   "title": "File:Alagação em Rio Branco (56) (50981552523).jpg",
+   "label": "inundacion",
+   "file": "inundacion/Alaga__o_em_Rio_Branco__56___50981552523_.jpg"
+  },
+  {
+   "title": "File:Atami after a storm.jpg",
+   "label": "inundacion",
+   "file": "inundacion/Atami_after_a_storm.jpg"
+  },
+  {
+   "title": "File:Av Visconde de Rio Claro, em dia de chuva (5388055956).jpg",
+   "label": "inundacion",
+   "file": "inundacion/Av_Visconde_de_Rio_Claro__em_dia_de_chuva__5388055956_.jpg"
+  },
+  {
+   "title": "File:RIO CAZONES AGOSTO 11 - panoramio.jpg",
+   "label": "inundacion",
+   "file": "inundacion/RIO_CAZONES_AGOSTO_11_-_panoramio.jpg"
+  },
+  {
+   "title": "File:RIO CRECIDO by, bambino - panoramio.jpg",
+   "label": "inundacion",
+   "file": "inundacion/RIO_CRECIDO_by__bambino_-_panoramio.jpg"
+  },
+  {
+   "title": "File:Río Tula crecido.jpg",
+   "label": "inundacion",
+   "file": "inundacion/R_o_Tula_crecido.jpg"
+  },
+  {
+   "title": "File:Storm2Tlaya.JPG",
+   "label": "inundacion",
+   "file": "inundacion/Storm2Tlaya.JPG"
+  },
+  {
+   "title": "File:A1 Portugal.jpg",
+   "label": "incendio",
+   "file": "incendio/A1_Portugal.jpg"
+  },
+  {
+   "title": "File:Fire on A17 motorway, Portugal, 2017 (43461857620).jpg",
+   "label": "incendio",
+   "file": "incendio/Fire_on_A17_motorway__Portugal__2017__43461857620_.jpg"
+  },
+  {
+   "title": "File:Foco de incêndio.JPG",
+   "label": "incendio",
+   "file": "incendio/Foco_de_inc_ndio.JPG"
+  },
+  {
+   "title": "File:Fogo Quintela.jpg",
+   "label": "incendio",
+   "file": "incendio/Fogo_Quintela.jpg"
+  },
+  {
+   "title": "File:Fogo às 2 da manhã (3899277571).jpg",
+   "label": "incendio",
+   "file": "incendio/Fogo__s_2_da_manh___3899277571_.jpg"
+  },
+  {
+   "title": "File:Incendio de la Reserva Ecológica.jpg",
+   "label": "incendio",
+   "file": "incendio/Incendio_de_la_Reserva_Ecol_gica.jpg"
+  },
+  {
+   "title": "File:Chios - 2012 forest fire.jpg",
+   "label": "incendio",
+   "file": "incendio/Chios_-_2012_forest_fire.jpg"
+  },
+  {
+   "title": "File:Feuer-Plakias.jpg",
+   "label": "incendio",
+   "file": "incendio/Feuer-Plakias.jpg"
+  },
+  {
+   "title": "File:July 31st 2026 Aigaleo Wildfire.jpg",
+   "label": "incendio",
+   "file": "incendio/July_31st_2026_Aigaleo_Wildfire.jpg"
+  },
+  {
+   "title": "File:Πυρκαγιά Καρέα 2015-7-17 1270.jpg",
+   "label": "incendio",
+   "file": "incendio/_______________2015-7-17_1270.jpg"
+  },
+  {
+   "title": "File:Buschfeuer im Outback - panoramio.jpg",
+   "label": "incendio",
+   "file": "incendio/Buschfeuer_im_Outback_-_panoramio.jpg"
+  },
+  {
+   "title": "File:Fire & Rain.jpg",
+   "label": "incendio",
+   "file": "incendio/Fire___Rain.jpg"
+  },
+  {
+   "title": "File:Fire hawks.jpg",
+   "label": "incendio",
+   "file": "incendio/Fire_hawks.jpg"
+  },
+  {
+   "title": "File:Nightfire-2.jpg",
+   "label": "incendio",
+   "file": "incendio/Nightfire-2.jpg"
+  },
+  {
+   "title": "File:Riddells Creek bushfire 2014.jpg",
+   "label": "incendio",
+   "file": "incendio/Riddells_Creek_bushfire_2014.jpg"
+  },
+  {
+   "title": "File:171210-Z-FD650-1001 (38200838015).jpg",
+   "label": "incendio",
+   "file": "incendio/171210-Z-FD650-1001__38200838015_.jpg"
+  },
+  {
+   "title": "File:1960 Homestake Mine Fire photo 1 (cropped).png",
+   "label": "incendio",
+   "file": "incendio/1960_Homestake_Mine_Fire_photo_1__cropped_.png"
+  },
+  {
+   "title": "File:1960 Homestake Mine Fire photo 1.png",
+   "label": "incendio",
+   "file": "incendio/1960_Homestake_Mine_Fire_photo_1.png"
+  },
+  {
+   "title": "File:20130805-FS-UNK-0001 (9468149950).jpg",
+   "label": "incendio",
+   "file": "incendio/20130805-FS-UNK-0001__9468149950_.jpg"
+  },
+  {
+   "title": "File:2025 Southern California fires and the United States Forest Service (USFS) - Eaton Fire Initial Attack (54263442283).jpg",
+   "label": "incendio",
+   "file": "incendio/2025_Southern_California_fires_and_the_United_States_Forest_Service__USFS__-_Eaton_Fire_In"
+  },
+  {
+   "title": "File:Angeles National Forest firefighters during initial attack of the Eaton Firepng.png",
+   "label": "incendio",
+   "file": "incendio/Angeles_National_Forest_firefighters_during_initial_attack_of_the_Eaton_Firepng.png"
+  },
+  {
+   "title": "File:House fire in Waikanae, 16 May 2026, P 01.jpg",
+   "label": "incendio",
+   "file": "incendio/House_fire_in_Waikanae__16_May_2026__P_01.jpg"
+  },
+  {
+   "title": "File:House fire in Waikanae, 16 May 2026, P 09.jpg",
+   "label": "incendio",
+   "file": "incendio/House_fire_in_Waikanae__16_May_2026__P_09.jpg"
+  },
+  {
+   "title": "File:House fire in Waikanae, 16 May 2026, P 38.jpg",
+   "label": "incendio",
+   "file": "incendio/House_fire_in_Waikanae__16_May_2026__P_38.jpg"
+  },
+  {
+   "title": "File:House fire spray (8098046967).jpg",
+   "label": "incendio",
+   "file": "incendio/House_fire_spray__8098046967_.jpg"
+  },
+  {
+   "title": "File:2024 Karcı dağı yangını.jpg",
+   "label": "incendio",
+   "file": "incendio/2024_Karc__da___yang_n_.jpg"
+  },
+  {
+   "title": "File:35470 Keler-Menderes-İzmir, Turkey - panoramio.jpg",
+   "label": "incendio",
+   "file": "incendio/35470_Keler-Menderes-_zmir__Turkey_-_panoramio.jpg"
+  },
+  {
+   "title": "File:Orman yangını soğutma çalışması.jpg",
+   "label": "incendio",
+   "file": "incendio/Orman_yang_n__so_utma__al__mas_.jpg"
+  },
+  {
+   "title": "File:Wildfire in Çanakkale Province, Turkey.jpg",
+   "label": "incendio",
+   "file": "incendio/Wildfire_in__anakkale_Province__Turkey.jpg"
+  },
+  {
+   "title": "File:Forest Fire - La Calera Road - Feb 2016 - Eastern Hills, Bogotá.jpg",
+   "label": "incendio",
+   "file": "incendio/Forest_Fire_-_La_Calera_Road_-_Feb_2016_-_Eastern_Hills__Bogot_.jpg"
+  },
+  {
+   "title": "File:Incendio en el Monte do Faro (16681001639).jpg",
+   "label": "incendio",
+   "file": "incendio/Incendio_en_el_Monte_do_Faro__16681001639_.jpg"
+  },
+  {
+   "title": "File:Incendio en el Monte do Faro (16841259596).jpg",
+   "label": "incendio",
+   "file": "incendio/Incendio_en_el_Monte_do_Faro__16841259596_.jpg"
+  },
+  {
+   "title": "File:2015-09-12T031817Z 1634366363 GF10000202593 RTRMADP 3 USA-WILDFIRES.JPG",
+   "label": "incendio",
+   "file": "incendio/2015-09-12T031817Z_1634366363_GF10000202593_RTRMADP_3_USA-WILDFIRES.JPG"
+  },
+  {
+   "title": "File:Steinligweg Bassersdorf 2026-07-09-13-33.jpg",
+   "label": "incendio",
+   "file": "incendio/Steinligweg_Bassersdorf_2026-07-09-13-33.jpg"
+  },
+  {
+   "title": "File:Kanada - The great barrier - LABW - Staatsarchiv Freiburg T 1 (Zugang 2005-0058) Nr. 6 -335.jpeg",
+   "label": "incendio",
+   "file": "incendio/Kanada_-_The_great_barrier_-_LABW_-_Staatsarchiv_Freiburg_T_1__Zugang_2005-0058__Nr._6_-33"
+  },
+  {
+   "title": "File:2016 Winner (29862887615).jpg",
+   "label": "incendio",
+   "file": "incendio/2016_Winner__29862887615_.jpg"
+  },
+  {
+   "title": "File:Allumage OFRAN Brûlage dirigé FD Morières-Montrieux 2003.jpg",
+   "label": "incendio",
+   "file": "incendio/Allumage_OFRAN_Br_lage_dirig__FD_Mori_res-Montrieux_2003.jpg"
+  },
+  {
+   "title": "File:Archibald James Campbell - Pioneer women in land clearing - Google Art Project.jpg",
+   "label": "incendio",
+   "file": "incendio/Archibald_James_Campbell_-_Pioneer_women_in_land_clearing_-_Google_Art_Project.jpg"
+  },
+  {
+   "title": "File:Birds and Prescribed Burn Lake Andes Wetland Management District South Dakota (52389153408).jpg",
+   "label": "incendio",
+   "file": "incendio/Birds_and_Prescribed_Burn_Lake_Andes_Wetland_Management_District_South_Dakota__52389153408"
+  },
+  {
+   "title": "File:Bosbewerking, arbeiders, takken, branden, Bestanddeelnr 253-5707.jpg",
+   "label": "incendio",
+   "file": "incendio/Bosbewerking__arbeiders__takken__branden__Bestanddeelnr_253-5707.jpg"
+  },
+  {
+   "title": "File:Brulage dirigé Maures I-2006.jpg",
+   "label": "incendio",
+   "file": "incendio/Brulage_dirig__Maures_I-2006.jpg"
+  },
+  {
+   "title": "File:Brûlage dirigé APFM FD Esterel III-2010.jpg",
+   "label": "incendio",
+   "file": "incendio/Br_lage_dirig__APFM_FD_Esterel_III-2010.jpg"
+  },
+  {
+   "title": "File:Brûlage dirigé Maures 1 30-I-2006.jpg",
+   "label": "incendio",
+   "file": "incendio/Br_lage_dirig__Maures_1_30-I-2006.jpg"
+  },
+  {
+   "title": "File:Burning Sagebrush.jpg",
+   "label": "incendio",
+   "file": "incendio/Burning_Sagebrush.jpg"
+  },
+  {
+   "title": "File:Camargue brulis chaume rizière.jpg",
+   "label": "incendio",
+   "file": "incendio/Camargue_brulis_chaume_rizi_re.jpg"
+  },
+  {
+   "title": "File:CFMC-2023TREX.jpg",
+   "label": "incendio",
+   "file": "incendio/CFMC-2023TREX.jpg"
+  },
+  {
+   "title": "File:CSIRO ScienceImage 551 Bushfire.jpg",
+   "label": "incendio",
+   "file": "incendio/CSIRO_ScienceImage_551_Bushfire.jpg"
+  },
+  {
+   "title": "File:Firefighters Battle Grass Fire 1.jpg",
+   "label": "incendio",
+   "file": "incendio/Firefighters_Battle_Grass_Fire_1.jpg"
+  },
+  {
+   "title": "File:Firefighters battle grass fire 2.jpg",
+   "label": "incendio",
+   "file": "incendio/Firefighters_battle_grass_fire_2.jpg"
+  },
+  {
+   "title": "File:Firefighters battle grass fire 3.jpg",
+   "label": "incendio",
+   "file": "incendio/Firefighters_battle_grass_fire_3.jpg"
+  },
+  {
+   "title": "File:Flaming tree 1 - Flickr - Highway Patrol Images.jpg",
+   "label": "incendio",
+   "file": "incendio/Flaming_tree_1_-_Flickr_-_Highway_Patrol_Images.jpg"
+  },
+  {
+   "title": "File:Flaming tree 2 - Flickr - Highway Patrol Images.jpg",
+   "label": "incendio",
+   "file": "incendio/Flaming_tree_2_-_Flickr_-_Highway_Patrol_Images.jpg"
+  },
+  {
+   "title": "File:Flaming tree 3 - Flickr - Highway Patrol Images.jpg",
+   "label": "incendio",
+   "file": "incendio/Flaming_tree_3_-_Flickr_-_Highway_Patrol_Images.jpg"
+  },
+  {
+   "title": "File:Penrith Bushfire.jpg",
+   "label": "incendio",
+   "file": "incendio/Penrith_Bushfire.jpg"
+  },
+  {
+   "title": "File:US emergency services firefighters working in the Australian bush to control bush fires (1593).jpg",
+   "label": "incendio",
+   "file": "incendio/US_emergency_services_firefighters_working_in_the_Australian_bush_to_control_bush_fires__1"
+  },
+  {
+   "title": "File:Aviation Officer's School 35.jpg",
+   "label": "incendio",
+   "file": "incendio/Aviation_Officer_s_School_35.jpg"
+  },
+  {
+   "title": "File:Aviation Officer's School 36.jpg",
+   "label": "incendio",
+   "file": "incendio/Aviation_Officer_s_School_36.jpg"
+  },
+  {
+   "title": "File:Building fire LCCN2016888851.jpg",
+   "label": "incendio",
+   "file": "incendio/Building_fire_LCCN2016888851.jpg"
+  },
+  {
+   "title": "File:Bundesarchiv Bild 101I-005-0046-37, Jugoslawien, Polizeieinsatz.jpg",
+   "label": "incendio",
+   "file": "incendio/Bundesarchiv_Bild_101I-005-0046-37__Jugoslawien__Polizeieinsatz.jpg"
+  },
+  {
+   "title": "File:Dawson, Yukon Territory, fire of April 26, 1899 (CURTIS 561).jpeg",
+   "label": "incendio",
+   "file": "incendio/Dawson__Yukon_Territory__fire_of_April_26__1899__CURTIS_561_.jpeg"
+  },
+  {
+   "title": "File:Fire-1 (13434801015).jpg",
+   "label": "incendio",
+   "file": "incendio/Fire-1__13434801015_.jpg"
+  },
+  {
+   "title": "File:Fire-3 (13434922053).jpg",
+   "label": "incendio",
+   "file": "incendio/Fire-3__13434922053_.jpg"
+  },
+  {
+   "title": "File:Grand Trunk Pacific Dock fire, foot of Marion St, Seattle, July 30, 1914 (CURTIS 361).jpeg",
+   "label": "incendio",
+   "file": "incendio/Grand_Trunk_Pacific_Dock_fire__foot_of_Marion_St__Seattle__July_30__1914__CURTIS_361_.jpeg"
+  },
+  {
+   "title": "File:Incendio de Moravia (Medellín) desde El Chagualo - 180817 1.jpg",
+   "label": "incendio",
+   "file": "incendio/Incendio_de_Moravia__Medell_n__desde_El_Chagualo_-_180817_1.jpg"
+  },
+  {
+   "title": "File:Incendio de Moravia (Medellín) desde El Chagualo - 180817 2.jpg",
+   "label": "incendio",
+   "file": "incendio/Incendio_de_Moravia__Medell_n__desde_El_Chagualo_-_180817_2.jpg"
+  },
+  {
+   "title": "File:Incendio en el Monte do Faro (16865968182).jpg",
+   "label": "incendio",
+   "file": "incendio/Incendio_en_el_Monte_do_Faro__16865968182_.jpg"
+  },
+  {
+   "title": "File:2018 Benton Fire.jpg",
+   "label": "incendio",
+   "file": "incendio/2018_Benton_Fire.jpg"
+  },
+  {
+   "title": "File:Control Burn.jpg",
+   "label": "incendio",
+   "file": "incendio/Control_Burn.jpg"
+  },
+  {
+   "title": "File:Fuegos entre arboles.jpg",
+   "label": "incendio",
+   "file": "incendio/Fuegos_entre_arboles.jpg"
+  },
+  {
+   "title": "File:Incendio forestal bomberos.jpg",
+   "label": "incendio",
+   "file": "incendio/Incendio_forestal_bomberos.jpg"
+  },
+  {
+   "title": "File:Incendio Moratalla 1994.jpg",
+   "label": "incendio",
+   "file": "incendio/Incendio_Moratalla_1994.jpg"
+  },
+  {
+   "title": "File:Sua Iruñea.jpg",
+   "label": "incendio",
+   "file": "incendio/Sua_Iru_ea.jpg"
+  },
+  {
+   "title": "File:Incendio castelli.jpg",
+   "label": "incendio",
+   "file": "incendio/Incendio_castelli.jpg"
+  },
+  {
+   "title": "File:Incendio della pineta di Lido di Dante - panoramio.jpg",
+   "label": "incendio",
+   "file": "incendio/Incendio_della_pineta_di_Lido_di_Dante_-_panoramio.jpg"
+  },
+  {
+   "title": "File:Incendio.JPG",
+   "label": "incendio",
+   "file": "incendio/Incendio.JPG"
+  },
+  {
+   "title": "File:Kalabrien Waldbrand 2552.jpg",
+   "label": "incendio",
+   "file": "incendio/Kalabrien_Waldbrand_2552.jpg"
+  },
+  {
+   "title": "File:Paolo Monti - Serie fotografica (Italia, 1969) - BEIC 6331237.jpg",
+   "label": "incendio",
+   "file": "incendio/Paolo_Monti_-_Serie_fotografica__Italia__1969__-_BEIC_6331237.jpg"
+  },
+  {
+   "title": "File:Photo Burning wood 1955 - Touring Club Italiano 2 6107.jpg",
+   "label": "incendio",
+   "file": "incendio/Photo_Burning_wood_1955_-_Touring_Club_Italiano_2_6107.jpg"
+  },
+  {
+   "title": "File:US Navy 030708-N-0000X-001 An Italian Helicopter assists in U.S. Navy fire fighting efforts on the island of Santo Stefano.jpg",
+   "label": "incendio",
+   "file": "incendio/US_Navy_030708-N-0000X-001_An_Italian_Helicopter_assists_in_U.S._Navy_fire_fighting_effort"
+  },
+  {
+   "title": "File:Wildfires in Catanzaro 01.JPG",
+   "label": "incendio",
+   "file": "incendio/Wildfires_in_Catanzaro_01.JPG"
+  },
+  {
+   "title": "File:Brigadistas (54043083920).jpg",
+   "label": "incendio",
+   "file": "incendio/Brigadistas__54043083920_.jpg"
+  },
+  {
+   "title": "File:Flona Jacundá, RO (54006747879).jpg",
+   "label": "incendio",
+   "file": "incendio/Flona_Jacund___RO__54006747879_.jpg"
+  },
+  {
+   "title": "File:Fuzileiro Naval presta apoio em combate a incêndio (53545451031).jpg",
+   "label": "incendio",
+   "file": "incendio/Fuzileiro_Naval_presta_apoio_em_combate_a_inc_ndio__53545451031_.jpg"
+  },
+  {
+   "title": "File:Guajará-Mirim, RO (54005608187).jpg",
+   "label": "incendio",
+   "file": "incendio/Guajar_-Mirim__RO__54005608187_.jpg"
+  },
+  {
+   "title": "File:Guajará-Mirim, RO (54006522716).jpg",
+   "label": "incendio",
+   "file": "incendio/Guajar_-Mirim__RO__54006522716_.jpg"
+  },
+  {
+   "title": "File:Incêndio ou área queimada-FLONA de Ipanema-Murilopiaya(001).jpg",
+   "label": "incendio",
+   "file": "incendio/Inc_ndio_ou__rea_queimada-FLONA_de_Ipanema-Murilopiaya_001_.jpg"
+  },
+  {
+   "title": "File:Incêndio ou área queimada-MONA Canyons e Corredeiras do Rio Sono-Dafini Magni Garcia(001).jpg",
+   "label": "incendio",
+   "file": "incendio/Inc_ndio_ou__rea_queimada-MONA_Canyons_e_Corredeiras_do_Rio_Sono-Dafini_Magni_Garcia_001_."
+  },
+  {
+   "title": "File:Incêndio ou área queimada-MONA Canyons e Corredeiras do Rio Sono-Dafini Magni Garcia(003).jpg",
+   "label": "incendio",
+   "file": "incendio/Inc_ndio_ou__rea_queimada-MONA_Canyons_e_Corredeiras_do_Rio_Sono-Dafini_Magni_Garcia_003_."
+  },
+  {
+   "title": "File:Incêndio ou área queimada-PE da Mata Atlântica-Alini Galli(001).jpg",
+   "label": "incendio",
+   "file": "incendio/Inc_ndio_ou__rea_queimada-PE_da_Mata_Atl_ntica-Alini_Galli_001_.jpg"
+  },
+  {
+   "title": "File:Cerro Tía Chena 21 de marzo de 2011 - panoramio.jpg",
+   "label": "incendio",
+   "file": "incendio/Cerro_T_a_Chena_21_de_marzo_de_2011_-_panoramio.jpg"
+  },
+  {
+   "title": "File:Incendio en RBSM.jpg",
+   "label": "incendio",
+   "file": "incendio/Incendio_en_RBSM.jpg"
+  },
+  {
+   "title": "File:Incendio la Primavera.jpg",
+   "label": "incendio",
+   "file": "incendio/Incendio_la_Primavera.jpg"
+  },
+  {
+   "title": "File:Incendio en la quebrada Allancay, combustión espontánea por calor 01.jpg",
+   "label": "incendio",
+   "file": "incendio/Incendio_en_la_quebrada_Allancay__combusti_n_espont_nea_por_calor_01.jpg"
+  },
+  {
+   "title": "File:Incendio forestal en las afueras de Iquitos.jpg",
+   "label": "incendio",
+   "file": "incendio/Incendio_forestal_en_las_afueras_de_Iquitos.jpg"
+  },
+  {
+   "title": "File:Incendios forestales alrededor del cerro San Cristóbal 01.jpg",
+   "label": "incendio",
+   "file": "incendio/Incendios_forestales_alrededor_del_cerro_San_Crist_bal_01.jpg"
+  },
+  {
+   "title": "File:Incendios Forestales en Calapuja en octubre.jpg",
+   "label": "incendio",
+   "file": "incendio/Incendios_Forestales_en_Calapuja_en_octubre.jpg"
+  },
+  {
+   "title": "File:Incendios forestales en Pucallpa.jpg",
+   "label": "incendio",
+   "file": "incendio/Incendios_forestales_en_Pucallpa.jpg"
+  },
+  {
+   "title": "File:Wildfire Vilcabamba Ecuador 1735.jpg",
+   "label": "incendio",
+   "file": "incendio/Wildfire_Vilcabamba_Ecuador_1735.jpg"
+  },
+  {
+   "title": "File:111915 kiryat shmona fire PikiWiki Israel.jpg",
+   "label": "incendio",
+   "file": "incendio/111915_kiryat_shmona_fire_PikiWiki_Israel.jpg"
+  },
+  {
+   "title": "File:An 2 Bog agt 2019.jpg",
+   "label": "ninguno",
+   "file": "ninguno/An_2_Bog_agt_2019.jpg"
+  },
+  {
+   "title": "File:Armario B SJ Btá.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Armario_B_SJ_Bt_.jpg"
+  },
+  {
+   "title": "File:Atp3 Bog sep 2019.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Atp3_Bog_sep_2019.jpg"
+  },
+  {
+   "title": "File:Aut 2 Bog agt 2019.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Aut_2_Bog_agt_2019.jpg"
+  },
+  {
+   "title": "File:Autopista sur 2022.png",
+   "label": "ninguno",
+   "file": "ninguno/Autopista_sur_2022.png"
+  },
+  {
+   "title": "File:Av 1o de Mayo, 2 Bogotá mrz 2018.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Av_1o_de_Mayo__2_Bogot__mrz_2018.jpg"
+  },
+  {
+   "title": "File:Av carrera 58 N Bogotá.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Av_carrera_58_N_Bogot_.jpg"
+  },
+  {
+   "title": "File:Av carrera 71 d , Bogotá.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Av_carrera_71_d___Bogot_.jpg"
+  },
+  {
+   "title": "File:Av Las Américas en estación MA Bogotá.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Av_Las_Am_ricas_en_estaci_n_MA_Bogot_.jpg"
+  },
+  {
+   "title": "File:Av Suba Bog nov 2019.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Av_Suba_Bog_nov_2019.jpg"
+  },
+  {
+   "title": "File:Av. El Dorado Estación de Transmilenio.JPG",
+   "label": "ninguno",
+   "file": "ninguno/Av._El_Dorado_Estaci_n_de_Transmilenio.JPG"
+  },
+  {
+   "title": "File:AveD Bogotá may 2019.jpg",
+   "label": "ninguno",
+   "file": "ninguno/AveD_Bogot__may_2019.jpg"
+  },
+  {
+   "title": "File:Backside of People, Cars, and a Donkey.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Backside_of_People__Cars__and_a_Donkey.jpg"
+  },
+  {
+   "title": "File:Barrio Niza.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Barrio_Niza.jpg"
+  },
+  {
+   "title": "File:Barrio Prado Pinzón de Bogotá agt 2019.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Barrio_Prado_Pinz_n_de_Bogot__agt_2019.jpg"
+  },
+  {
+   "title": "File:2018 centro de Medellín - calle 45 con carrera 53 A.jpg",
+   "label": "ninguno",
+   "file": "ninguno/2018_centro_de_Medell_n_-_calle_45_con_carrera_53_A.jpg"
+  },
+  {
+   "title": "File:2018 centro de Medellín carrera 51 con calle 54.jpg",
+   "label": "ninguno",
+   "file": "ninguno/2018_centro_de_Medell_n_carrera_51_con_calle_54.jpg"
+  },
+  {
+   "title": "File:2018 Medellín, Calle 56 con avenida Carabobo.jpg",
+   "label": "ninguno",
+   "file": "ninguno/2018_Medell_n__Calle_56_con_avenida_Carabobo.jpg"
+  },
+  {
+   "title": "File:Altos del Rodeo (Medellín) - roundabout.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Altos_del_Rodeo__Medell_n__-_roundabout.jpg"
+  },
+  {
+   "title": "File:Avenida Bolivariana - carrera 75.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Avenida_Bolivariana_-_carrera_75.jpg"
+  },
+  {
+   "title": "File:Avenuo-1.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Avenuo-1.jpg"
+  },
+  {
+   "title": "File:Barrio-Medellín-sin-Tugurios.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Barrio-Medell_n-sin-Tugurios.jpg"
+  },
+  {
+   "title": "File:Calle 11 Sur - panoramio.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Calle_11_Sur_-_panoramio.jpg"
+  },
+  {
+   "title": "File:Calle 50 Medellín.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Calle_50_Medell_n.jpg"
+  },
+  {
+   "title": "File:Calle Boyacá, Medellín, Colombia.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Calle_Boyac___Medell_n__Colombia.jpg"
+  },
+  {
+   "title": "File:Calle Calasanz - panoramio.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Calle_Calasanz_-_panoramio.jpg"
+  },
+  {
+   "title": "File:Calle Calasanz cerca a Estación Floresta - panoramio.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Calle_Calasanz_cerca_a_Estaci_n_Floresta_-_panoramio.jpg"
+  },
+  {
+   "title": "File:Calle Colombia, Medellín.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Calle_Colombia__Medell_n.jpg"
+  },
+  {
+   "title": "File:Calle de Calibío. Medellín, 1930.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Calle_de_Calib_o._Medell_n__1930.jpg"
+  },
+  {
+   "title": "File:500px photo (162463097).jpeg",
+   "label": "ninguno",
+   "file": "ninguno/500px_photo__162463097_.jpeg"
+  },
+  {
+   "title": "File:Abriaquí-frontino.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Abriaqu_-frontino.jpg"
+  },
+  {
+   "title": "File:Acacias rio.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Acacias_rio.jpg"
+  },
+  {
+   "title": "File:Achichay.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Achichay.jpg"
+  },
+  {
+   "title": "File:Aguas 55.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Aguas_55.jpg"
+  },
+  {
+   "title": "File:Ariporo River.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Ariporo_River.jpg"
+  },
+  {
+   "title": "File:ArroyoLaVictoria.jpg",
+   "label": "ninguno",
+   "file": "ninguno/ArroyoLaVictoria.jpg"
+  },
+  {
+   "title": "File:CampingAlongChalkCreek.jpg",
+   "label": "ninguno",
+   "file": "ninguno/CampingAlongChalkCreek.jpg"
+  },
+  {
+   "title": "File:Cauca river at Puerto Valdivia bridge.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Cauca_river_at_Puerto_Valdivia_bridge.jpg"
+  },
+  {
+   "title": "File:Chalupa.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Chalupa.jpg"
+  },
+  {
+   "title": "File:CHARCO DEL INDIO VILLAGARZON PUTUMAYO.jpg",
+   "label": "ninguno",
+   "file": "ninguno/CHARCO_DEL_INDIO_VILLAGARZON_PUTUMAYO.jpg"
+  },
+  {
+   "title": "File:Chicamocha River from aerial tramway 2013-11-05 00-37.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Chicamocha_River_from_aerial_tramway_2013-11-05_00-37.jpg"
+  },
+  {
+   "title": "File:Ciudad Perdida (5479978235).jpg",
+   "label": "ninguno",
+   "file": "ninguno/Ciudad_Perdida__5479978235_.jpg"
+  },
+  {
+   "title": "File:Ciudad Perdida Hike (5480580066).jpg",
+   "label": "ninguno",
+   "file": "ninguno/Ciudad_Perdida_Hike__5480580066_.jpg"
+  },
+  {
+   "title": "File:20230202 064053 HDR.jpg",
+   "label": "ninguno",
+   "file": "ninguno/20230202_064053_HDR.jpg"
+  },
+  {
+   "title": "File:261806 477435902278640 796426719 n zpsda686c62.jpg",
+   "label": "ninguno",
+   "file": "ninguno/261806_477435902278640_796426719_n_zpsda686c62.jpg"
+  },
+  {
+   "title": "File:300 year old cedar of Lebanon tree (also known as the Harry Potter tree) at Blenheim Palace, Oxfordshire.jpg",
+   "label": "ninguno",
+   "file": "ninguno/300_year_old_cedar_of_Lebanon_tree__also_known_as_the_Harry_Potter_tree__at_Blenheim_Palac"
+  },
+  {
+   "title": "File:500px photo (44617892).jpeg",
+   "label": "ninguno",
+   "file": "ninguno/500px_photo__44617892_.jpeg"
+  },
+  {
+   "title": "File:500px photo (96777955).jpeg",
+   "label": "ninguno",
+   "file": "ninguno/500px_photo__96777955_.jpeg"
+  },
+  {
+   "title": "File:A 'Painting' by Sunrise at Sikunir.jpg",
+   "label": "ninguno",
+   "file": "ninguno/A__Painting__by_Sunrise_at_Sikunir.jpg"
+  },
+  {
+   "title": "File:A Frosty Morning (49705330237).jpg",
+   "label": "ninguno",
+   "file": "ninguno/A_Frosty_Morning__49705330237_.jpg"
+  },
+  {
+   "title": "File:A Lovely Morning For A Walk (51050505622).jpg",
+   "label": "ninguno",
+   "file": "ninguno/A_Lovely_Morning_For_A_Walk__51050505622_.jpg"
+  },
+  {
+   "title": "File:A Pillowcase - Flickr - Ken S Three.jpg",
+   "label": "ninguno",
+   "file": "ninguno/A_Pillowcase_-_Flickr_-_Ken_S_Three.jpg"
+  },
+  {
+   "title": "File:A sunrise over the Gulf of Mexico is sandwiched between two layers of clouds pushed by the advancing Hurricane Gilbert, as seen from a WC-130H Hercules aircraft from the 53rd Weathe - DPLA - 11629efd71f2e141b5e72eff29d0abcd.jpeg",
+   "label": "ninguno",
+   "file": "ninguno/A_sunrise_over_the_Gulf_of_Mexico_is_sandwiched_between_two_layers_of_clouds_pushed_by_the"
+  },
+  {
+   "title": "File:Abra Ajanacco - Paucartambo 2024.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Abra_Ajanacco_-_Paucartambo_2024.jpg"
+  },
+  {
+   "title": "File:\"Western Caucasus\", Загадочный каньон реки Ходзь в облаках, реликты и эндемики, горы Западного Кавказа.jpg",
+   "label": "ninguno",
+   "file": "ninguno/_Western_Caucasus_________________________________________________________________________"
+  },
+  {
+   "title": "File:- panoramio (2391).jpg",
+   "label": "ninguno",
+   "file": "ninguno/-_panoramio__2391_.jpg"
+  },
+  {
+   "title": "File:07.zori in Valeni.2.jpg",
+   "label": "ninguno",
+   "file": "ninguno/07.zori_in_Valeni.2.jpg"
+  },
+  {
+   "title": "File:0866 Puncak Gunung Prau.jpg",
+   "label": "ninguno",
+   "file": "ninguno/0866_Puncak_Gunung_Prau.jpg"
+  },
+  {
+   "title": "File:11R Yushun Himba (Japanese Oaks) (Grade 1) 2400m 2021 sodashi 優駿牝馬(オークス) 2021 ソダシ (51197999959).jpg",
+   "label": "ninguno",
+   "file": "ninguno/11R_Yushun_Himba__Japanese_Oaks___Grade_1__2400m_2021_sodashi____________2021______5119799"
+  },
+  {
+   "title": "File:151 070 mit Güterzug zwischen Bad Nauheim und Ostheim.jpg",
+   "label": "ninguno",
+   "file": "ninguno/151_070_mit_G_terzug_zwischen_Bad_Nauheim_und_Ostheim.jpg"
+  },
+  {
+   "title": "File:1st Chaykovskogo Ln., Melitopol, Zaporizhia Oblast, Ukraine 08.JPG",
+   "label": "ninguno",
+   "file": "ninguno/1st_Chaykovskogo_Ln.__Melitopol__Zaporizhia_Oblast__Ukraine_08.JPG"
+  },
+  {
+   "title": "File:2007-11-30Albwaldstraße01.jpg",
+   "label": "ninguno",
+   "file": "ninguno/2007-11-30Albwaldstra_e01.jpg"
+  },
+  {
+   "title": "File:2008-07-15 Steam rising at Duke.jpg",
+   "label": "ninguno",
+   "file": "ninguno/2008-07-15_Steam_rising_at_Duke.jpg"
+  },
+  {
+   "title": "File:2013.11.11 Emblem of MAZ in Minsk, Belarus. View from Botanical Garden.jpg",
+   "label": "ninguno",
+   "file": "ninguno/2013.11.11_Emblem_of_MAZ_in_Minsk__Belarus._View_from_Botanical_Garden.jpg"
+  },
+  {
+   "title": "File:2014 Mgły nad Woliborzem.jpg",
+   "label": "ninguno",
+   "file": "ninguno/2014_Mg_y_nad_Woliborzem.jpg"
+  },
+  {
+   "title": "File:(El Centro Histórico de Quito) pic.bb3a3.jpg",
+   "label": "ninguno",
+   "file": "ninguno/_El_Centro_Hist_rico_de_Quito__pic.bb3a3.jpg"
+  },
+  {
+   "title": "File:(El Centro Histórico de Quito) pic.bbb016.jpg",
+   "label": "ninguno",
+   "file": "ninguno/_El_Centro_Hist_rico_de_Quito__pic.bbb016.jpg"
+  },
+  {
+   "title": "File:(Quito) pic.a1263.jpg",
+   "label": "ninguno",
+   "file": "ninguno/_Quito__pic.a1263.jpg"
+  },
+  {
+   "title": "File:(Quito) pic.a1266.jpg",
+   "label": "ninguno",
+   "file": "ninguno/_Quito__pic.a1266.jpg"
+  },
+  {
+   "title": "File:10 de Agosto y el Ejido.jpg",
+   "label": "ninguno",
+   "file": "ninguno/10_de_Agosto_y_el_Ejido.jpg"
+  },
+  {
+   "title": "File:Avenida de Quito - Equador - panoramio.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Avenida_de_Quito_-_Equador_-_panoramio.jpg"
+  },
+  {
+   "title": "File:Avenida NNUU y República de El Salvador - panoramio.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Avenida_NNUU_y_Rep_blica_de_El_Salvador_-_panoramio.jpg"
+  },
+  {
+   "title": "File:Avenida República de El Salvador - panoramio.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Avenida_Rep_blica_de_El_Salvador_-_panoramio.jpg"
+  },
+  {
+   "title": "File:B2 Ecuador 003 impressions of Quito, 1985.jpg",
+   "label": "ninguno",
+   "file": "ninguno/B2_Ecuador_003_impressions_of_Quito__1985.jpg"
+  },
+  {
+   "title": "File:B6 Ecuador 036 impressions of Quito, 1985.jpg",
+   "label": "ninguno",
+   "file": "ninguno/B6_Ecuador_036_impressions_of_Quito__1985.jpg"
+  },
+  {
+   "title": "File:B6 Ecuador 041 impressions of Quito, 1985.jpg",
+   "label": "ninguno",
+   "file": "ninguno/B6_Ecuador_041_impressions_of_Quito__1985.jpg"
+  },
+  {
+   "title": "File:046 Glacier Machu Picchu Peru 2304 (14976473059).jpg",
+   "label": "ninguno",
+   "file": "ninguno/046_Glacier_Machu_Picchu_Peru_2304__14976473059_.jpg"
+  },
+  {
+   "title": "File:060 Yanantin Mountain Machu Picchu Peru 2318 (15160335821).jpg",
+   "label": "ninguno",
+   "file": "ninguno/060_Yanantin_Mountain_Machu_Picchu_Peru_2318__15160335821_.jpg"
+  },
+  {
+   "title": "File:10. llegando a la cima abril 2015.jpg",
+   "label": "ninguno",
+   "file": "ninguno/10._llegando_a_la_cima_abril_2015.jpg"
+  },
+  {
+   "title": "File:Abra de Anticona - Ticlio, Peru (5957080927).jpg",
+   "label": "ninguno",
+   "file": "ninguno/Abra_de_Anticona_-_Ticlio__Peru__5957080927_.jpg"
+  },
+  {
+   "title": "File:Abra de Anticona - Ticlio, Peru (5957641930).jpg",
+   "label": "ninguno",
+   "file": "ninguno/Abra_de_Anticona_-_Ticlio__Peru__5957641930_.jpg"
+  },
+  {
+   "title": "File:Abra de Anticona - Ticlio, Peru (5957642162).jpg",
+   "label": "ninguno",
+   "file": "ninguno/Abra_de_Anticona_-_Ticlio__Peru__5957642162_.jpg"
+  },
+  {
+   "title": "File:Abra Malaga - east slope (5055857070).jpg",
+   "label": "ninguno",
+   "file": "ninguno/Abra_Malaga_-_east_slope__5055857070_.jpg"
+  },
+  {
+   "title": "File:Acampamento Base Pisco Nevado.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Acampamento_Base_Pisco_Nevado.jpg"
+  },
+  {
+   "title": "File:Altiplano Scenery en route to Chivay - Peru (3786241194).jpg",
+   "label": "ninguno",
+   "file": "ninguno/Altiplano_Scenery_en_route_to_Chivay_-_Peru__3786241194_.jpg"
+  },
+  {
+   "title": "File:ALTO PERU - panoramio.jpg",
+   "label": "ninguno",
+   "file": "ninguno/ALTO_PERU_-_panoramio.jpg"
+  },
+  {
+   "title": "File:Alto Perú - panoramio.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Alto_Per__-_panoramio.jpg"
+  },
+  {
+   "title": "File:332476200e2476c19c8bd70daa089ae6 xl.jpg",
+   "label": "ninguno",
+   "file": "ninguno/332476200e2476c19c8bd70daa089ae6_xl.jpg"
+  },
+  {
+   "title": "File:Bahnfahrt auf dem Nariz del Diablo Ecuador1.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Bahnfahrt_auf_dem_Nariz_del_Diablo_Ecuador1.jpg"
+  },
+  {
+   "title": "File:Bahnfahrt auf dem Nariz del Diablo Ecuador15.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Bahnfahrt_auf_dem_Nariz_del_Diablo_Ecuador15.jpg"
+  },
+  {
+   "title": "File:Bahnfahrt auf dem Nariz del Diablo Ecuador20.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Bahnfahrt_auf_dem_Nariz_del_Diablo_Ecuador20.jpg"
+  },
+  {
+   "title": "File:Bahnfahrt auf dem Nariz del Diablo Ecuador9.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Bahnfahrt_auf_dem_Nariz_del_Diablo_Ecuador9.jpg"
+  },
+  {
+   "title": "File:Baños Ecuador 742.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Ba_os_Ecuador_742.jpg"
+  },
+  {
+   "title": "File:Baños Ecuador 743.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Ba_os_Ecuador_743.jpg"
+  },
+  {
+   "title": "File:Baños Ecuador 745.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Ba_os_Ecuador_745.jpg"
+  },
+  {
+   "title": "File:Baños Ecuador 746.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Ba_os_Ecuador_746.jpg"
+  },
+  {
+   "title": "File:Baños Ecuador 748.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Ba_os_Ecuador_748.jpg"
+  },
+  {
+   "title": "File:Baños Ecuador 750.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Ba_os_Ecuador_750.jpg"
+  }
+ ],
+ "commons_holdout": [
+  {
+   "title": "File:Kali Gandaki Valley0392.JPG",
+   "label": "derrumbe",
+   "file": "derrumbe/Kali_Gandaki_Valley0392.JPG"
+  },
+  {
+   "title": "File:Land slide near Dingboche.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Land_slide_near_Dingboche.jpg"
+  },
+  {
+   "title": "File:Landslide area on Lower Path to Tilicho.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Landslide_area_on_Lower_Path_to_Tilicho.jpg"
+  },
+  {
+   "title": "File:Landslide in Rasuwa.JPG",
+   "label": "derrumbe",
+   "file": "derrumbe/Landslide_in_Rasuwa.JPG"
+  },
+  {
+   "title": "File:Landslide Near Dingboche, Nepal.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Landslide_Near_Dingboche__Nepal.jpg"
+  },
+  {
+   "title": "File:Landslide on Trail Near Phakding.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Landslide_on_Trail_Near_Phakding.jpg"
+  },
+  {
+   "title": "File:Made It - Lete, Nepal.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Made_It_-_Lete__Nepal.jpg"
+  },
+  {
+   "title": "File:Recent landslide (4517858645).jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Recent_landslide__4517858645_.jpg"
+  },
+  {
+   "title": "File:The Dry Landslide In Tuinkhola Nepal (90678).jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/The_Dry_Landslide_In_Tuinkhola_Nepal__90678_.jpg"
+  },
+  {
+   "title": "File:Trisuli Rajmarg0700.JPG",
+   "label": "derrumbe",
+   "file": "derrumbe/Trisuli_Rajmarg0700.JPG"
+  },
+  {
+   "title": "File:Corrimiento de tierra, La Pintada, Atoyac de Alvarez, Gro. - panoramio.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Corrimiento_de_tierra__La_Pintada__Atoyac_de_Alvarez__Gro._-_panoramio.jpg"
+  },
+  {
+   "title": "File:Deslave Carretera Pie de la Cuesta, Sep 2013.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Deslave_Carretera_Pie_de_la_Cuesta__Sep_2013.jpg"
+  },
+  {
+   "title": "File:Slide-guerrero1.JPG",
+   "label": "derrumbe",
+   "file": "derrumbe/Slide-guerrero1.JPG"
+  },
+  {
+   "title": "File:1046 IndiaDarjeeling 19931231 (2).jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/1046_IndiaDarjeeling_19931231__2_.jpg"
+  },
+  {
+   "title": "File:1046 IndiaDarjeeling 19931231.jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/1046_IndiaDarjeeling_19931231.jpg"
+  },
+  {
+   "title": "File:Clearing rocks after a landslide (3803032169).jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Clearing_rocks_after_a_landslide__3803032169_.jpg"
+  },
+  {
+   "title": "File:Clearing rocks after a landslide (3803035281).jpg",
+   "label": "derrumbe",
+   "file": "derrumbe/Clearing_rocks_after_a_landslide__3803035281_.jpg"
+  },
+  {
+   "title": "File:Cementerio hinundado por el rio arauca en el estado apure.JPG",
+   "label": "inundacion",
+   "file": "inundacion/Cementerio_hinundado_por_el_rio_arauca_en_el_estado_apure.JPG"
+  },
+  {
+   "title": "File:La Glorieta.JPG",
+   "label": "inundacion",
+   "file": "inundacion/La_Glorieta.JPG"
+  },
+  {
+   "title": "File:Tragedia de Las Tejerías lodo en casa.png",
+   "label": "inundacion",
+   "file": "inundacion/Tragedia_de_Las_Tejer_as_lodo_en_casa.png"
+  },
+  {
+   "title": "File:Babahoyo en el Fenómeno del Niño.jpg",
+   "label": "inundacion",
+   "file": "inundacion/Babahoyo_en_el_Fen_meno_del_Ni_o.jpg"
+  },
+  {
+   "title": "File:Amigo fiel.jpg",
+   "label": "inundacion",
+   "file": "inundacion/Amigo_fiel.jpg"
+  },
+  {
+   "title": "File:Bolivia floodwater (4371622224).jpg",
+   "label": "inundacion",
+   "file": "inundacion/Bolivia_floodwater__4371622224_.jpg"
+  },
+  {
+   "title": "File:La resistencia.jpg",
+   "label": "inundacion",
+   "file": "inundacion/La_resistencia.jpg"
+  },
+  {
+   "title": "File:No me quedo.jpg",
+   "label": "inundacion",
+   "file": "inundacion/No_me_quedo.jpg"
+  },
+  {
+   "title": "File:A la vuelta de la esquina.jpg",
+   "label": "incendio",
+   "file": "incendio/A_la_vuelta_de_la_esquina.jpg"
+  },
+  {
+   "title": "File:Forest fire fighting (833).jpg",
+   "label": "incendio",
+   "file": "incendio/Forest_fire_fighting__833_.jpg"
+  },
+  {
+   "title": "File:Incendio en zona protegida.jpg",
+   "label": "incendio",
+   "file": "incendio/Incendio_en_zona_protegida.jpg"
+  },
+  {
+   "title": "File:Incendio en Ñembi Guasu.png",
+   "label": "incendio",
+   "file": "incendio/Incendio_en__embi_Guasu.png"
+  },
+  {
+   "title": "File:Incendios del 2023 03.jpg",
+   "label": "incendio",
+   "file": "incendio/Incendios_del_2023_03.jpg"
+  },
+  {
+   "title": "File:Incendios del 2023 04.jpg",
+   "label": "incendio",
+   "file": "incendio/Incendios_del_2023_04.jpg"
+  },
+  {
+   "title": "File:Incendios del 2023 08.jpg",
+   "label": "incendio",
+   "file": "incendio/Incendios_del_2023_08.jpg"
+  },
+  {
+   "title": "File:Ixiamas en peligro.jpg",
+   "label": "incendio",
+   "file": "incendio/Ixiamas_en_peligro.jpg"
+  },
+  {
+   "title": "File:Nuestras Plantas medicinales también fueron afectadas en el incendio de Octubre del 2019.jpg",
+   "label": "incendio",
+   "file": "incendio/Nuestras_Plantas_medicinales_tambi_n_fueron_afectadas_en_el_incendio_de_Octubre_"
+  },
+  {
+   "title": "File:Calle Tunja.JPG",
+   "label": "ninguno",
+   "file": "ninguno/Calle_Tunja.JPG"
+  },
+  {
+   "title": "File:Centro histórico de Tunja 2014-09-20 (2).jpg",
+   "label": "ninguno",
+   "file": "ninguno/Centro_hist_rico_de_Tunja_2014-09-20__2_.jpg"
+  },
+  {
+   "title": "File:3 Panoramica vereda3.jpg",
+   "label": "ninguno",
+   "file": "ninguno/3_Panoramica_vereda3.jpg"
+  },
+  {
+   "title": "File:76001 (18)Pico Pance.jpg",
+   "label": "ninguno",
+   "file": "ninguno/76001__18_Pico_Pance.jpg"
+  },
+  {
+   "title": "File:76001 (20)la Generosa.jpg",
+   "label": "ninguno",
+   "file": "ninguno/76001__20_la_Generosa.jpg"
+  },
+  {
+   "title": "File:76001 (36)el elefante vigila.jpg",
+   "label": "ninguno",
+   "file": "ninguno/76001__36_el_elefante_vigila.jpg"
+  },
+  {
+   "title": "File:A path to the mountains.jpg",
+   "label": "ninguno",
+   "file": "ninguno/A_path_to_the_mountains.jpg"
+  },
+  {
+   "title": "File:A view of the mountains as seen from Villa de Leyva, Colombia.jpg",
+   "label": "ninguno",
+   "file": "ninguno/A_view_of_the_mountains_as_seen_from_Villa_de_Leyva__Colombia.jpg"
+  },
+  {
+   "title": "File:Allmhurach beinn.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Allmhurach_beinn.jpg"
+  },
+  {
+   "title": "File:Amanecer en la Sierra Nevada de Santa Marta - Colombia.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Amanecer_en_la_Sierra_Nevada_de_Santa_Marta_-_Colombia.jpg"
+  },
+  {
+   "title": "File:Amaneciendo en la SN Cocuy. A Pulido-Villamarin.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Amaneciendo_en_la_SN_Cocuy._A_Pulido-Villamarin.jpg"
+  },
+  {
+   "title": "File:Andes desde la Circunvalar.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Andes_desde_la_Circunvalar.jpg"
+  },
+  {
+   "title": "File:Cafam Melgar.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Cafam_Melgar.jpg"
+  },
+  {
+   "title": "File:Cascada en el Parque Nacional Natural de Puracé!.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Cascada_en_el_Parque_Nacional_Natural_de_Purac__.jpg"
+  },
+  {
+   "title": "File:Cascada en el Parque Nacional Natural de Puracé.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Cascada_en_el_Parque_Nacional_Natural_de_Purac_.jpg"
+  },
+  {
+   "title": "File:Cerro de los Avechucos.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Cerro_de_los_Avechucos.jpg"
+  },
+  {
+   "title": "File:Cerro de Manjui en Facatativá.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Cerro_de_Manjui_en_Facatativ_.jpg"
+  },
+  {
+   "title": "File:Cerro del andaki.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Cerro_del_andaki.jpg"
+  },
+  {
+   "title": "File:Cerro el Venado. Yopal - Casanare - panoramio.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Cerro_el_Venado._Yopal_-_Casanare_-_panoramio.jpg"
+  },
+  {
+   "title": "File:Cerro Guacamaya, Mitu, Vaupes - panoramio.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Cerro_Guacamaya__Mitu__Vaupes_-_panoramio.jpg"
+  },
+  {
+   "title": "File:Cerro La Bandera, Puerto Carreño - panoramio.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Cerro_La_Bandera__Puerto_Carre_o_-_panoramio.jpg"
+  },
+  {
+   "title": "File:Cerro naríz Puerto Inírida Guainía Colombia 2018 28.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Cerro_nar_z_Puerto_In_rida_Guain_a_Colombia_2018_28.jpg"
+  },
+  {
+   "title": "File:Cerro San Isidro, Santa Rosa de Osos.jpg",
+   "label": "ninguno",
+   "file": "ninguno/Cerro_San_Isidro__Santa_Rosa_de_Osos.jpg"
+  },
+  {
+   "title": "File:Colombia Landscape (41137492421).jpg",
+   "label": "ninguno",
+   "file": "ninguno/Colombia_Landscape__41137492421_.jpg"
+  },
+  {
+   "title": "File:Colombia Landscape (41276985751).jpg",
+   "label": "ninguno",
+   "file": "ninguno/Colombia_Landscape__41276985751_.jpg"
+  }
+ ]
+}

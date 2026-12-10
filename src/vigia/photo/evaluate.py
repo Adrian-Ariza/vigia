@@ -18,10 +18,13 @@ from vigia.photo.classifier import InvalidImageError, PhotoClassifier
 from vigia.photo.prompts import EVENT_LABELS, LABELS
 
 
-def evaluate(classifier: PhotoClassifier, images: Path, labels_csv: Path) -> dict[str, Any]:
+def evaluate(
+    classifier: PhotoClassifier, images: Path, labels_csv: Path, min_confidence: float = 0.6
+) -> dict[str, Any]:
     with labels_csv.open(newline="", encoding="utf-8") as handle:
         rows = [(r["file"], r["label"]) for r in csv.DictReader(handle)]
     confusion: Counter[tuple[str, str]] = Counter()
+    published: Counter[str] = Counter()  # what the app would publish as a reliable report
     skipped = []
     mistakes = []
     for file, truth in rows:
@@ -31,6 +34,8 @@ def evaluate(classifier: PhotoClassifier, images: Path, labels_csv: Path) -> dic
             skipped.append(file)
             continue
         confusion[(truth, result.label)] += 1
+        if result.is_event and result.confidence >= min_confidence:
+            published["right_event" if result.label == truth else f"from_{truth}"] += 1
         if truth != result.label:
             mistakes.append(
                 {
@@ -67,6 +72,10 @@ def evaluate(classifier: PhotoClassifier, images: Path, labels_csv: Path) -> dic
         "event_vs_none": {
             "events_detected_as_some_event": f"{event_detected}/{event_truth}",
             "normal_photos_flagged_as_event": f"{false_alarms}/{none_truth}",
+        },
+        f"published_as_reliable_at_{min_confidence}": {
+            "events_with_the_right_class": f"{published['right_event']}/{event_truth}",
+            "normal_photos": f"{published['from_ninguno']}/{none_truth}",
         },
         "confusion": {f"{t}->{p}": n for (t, p), n in sorted(confusion.items())},
         "mistakes": mistakes,

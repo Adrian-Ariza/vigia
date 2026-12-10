@@ -12,6 +12,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 
 from vigia.photo.prompts import EVENT_LABELS, LABELS, SEVERITIES, PhotoLabel, Severity
 
+HEAD_FILE = "event_head.json"
 MAX_IMAGE_BYTES = 8 * 1024 * 1024
 MAX_PIXELS = 40_000_000
 CLIP_MEAN = np.array([0.48145466, 0.4578275, 0.40821073], dtype=np.float32)
@@ -75,33 +76,46 @@ def _softmax(logits: FloatArray) -> FloatArray:
 
 
 class PhotoClassifier:
-    """CLIP zero-shot over the four classes, refined by a trained flood head when present.
+    """CLIP image encoder + a trained linear head over the four classes.
 
-    The flood head (trained on AlleyFloodNet) decides between "inundacion" and "ninguno"
-    whenever zero-shot CLIP picks one of those two; landslide and fire stay zero-shot.
+    The head (event_head.json, see vigia.photo.head) decides the class. Without it the
+    classifier falls back to CLIP zero-shot with the text prompts. Severity is always
+    zero-shot, because there is no labelled severity data.
     """
 
-    def __init__(self, model_dir: Path, use_flood_head: bool = True) -> None:
+    def __init__(self, model_dir: Path, use_head: bool = True) -> None:
         meta = json.loads((model_dir / "meta.json").read_text())
         if tuple(meta["labels"]) != LABELS:
             raise ValueError("Photo model labels do not match the code; re-export the model")
         self._image_size = int(meta["image_size"])
         self._logit_scale = float(meta["logit_scale"])
-        self._session = ort.InferenceSession(
-            str(model_dir / "clip_image_encoder.onnx"), providers=["CPUExecutionProvider"]
-        )
+        self._encoder_path = model_dir / "clip_image_encoder.onnx"
+        self._session: ort.InferenceSession | None = None  # loaded on first use (350 MB)
         embeddings = np.load(model_dir / "text_embeddings.npz")
         self._classes: FloatArray = embeddings["classes"].astype(np.float32)
         self._severity: dict[str, FloatArray] = {
             key: embeddings[key].astype(np.float32) for key in embeddings.files if ":" in key
         }
-        self._flood_head: tuple[FloatArray, float] | None = None
-        head_path = model_dir / "flood_head.json"
-        if use_flood_head and head_path.exists():
+        self._head: tuple[FloatArray, FloatArray] | None = None
+        head_path = model_dir / HEAD_FILE
+        if use_head and head_path.exists():
             head = json.loads(head_path.read_text())
-            self._flood_head = (np.array(head["coef"], dtype=np.float32), float(head["intercept"]))
+            if tuple(head["classes"]) != LABELS:
+                raise ValueError(f"{HEAD_FILE} classes do not match the code; retrain the head")
+            self._head = (
+                np.array(head["coef"], dtype=np.float32),
+                np.array(head["intercept"], dtype=np.float32),
+            )
+
+    @property
+    def has_head(self) -> bool:
+        return self._head is not None
 
     def embed(self, image: Image.Image) -> FloatArray:
+        if self._session is None:
+            self._session = ort.InferenceSession(
+                str(self._encoder_path), providers=["CPUExecutionProvider"]
+            )
         output = self._session.run(None, {"pixel_values": preprocess(image, self._image_size)})
         vector: FloatArray = np.asarray(output[0][0], dtype=np.float32)
         return vector / np.linalg.norm(vector)
@@ -109,25 +123,22 @@ class PhotoClassifier:
     def zero_shot(self, vector: FloatArray) -> FloatArray:
         return _softmax(self._logit_scale * (self._classes @ vector))
 
-    def flood_probability(self, vector: FloatArray) -> float | None:
-        if self._flood_head is None:
-            return None
-        coef, intercept = self._flood_head
-        return float(1.0 / (1.0 + np.exp(-(float(coef @ vector) + intercept))))
+    def probabilities(self, vector: FloatArray) -> FloatArray:
+        if self._head is None:
+            return self.zero_shot(vector)
+        coef, intercept = self._head
+        return _softmax((coef @ vector + intercept).astype(np.float32))
 
     def classify(self, data: bytes) -> Classification:
         return self.classify_image(load_image(data))
 
     def classify_image(self, image: Image.Image) -> Classification:
-        vector = self.embed(image)
-        probabilities = self.zero_shot(vector)
+        return self.classify_vector(self.embed(image))
+
+    def classify_vector(self, vector: FloatArray) -> Classification:
+        probabilities = self.probabilities(vector)
         index = int(np.argmax(probabilities))
         label = LABELS[index]
-        confidence = float(probabilities[index])
-        flood = self.flood_probability(vector)
-        if flood is not None and label in ("inundacion", "ninguno"):
-            label = "inundacion" if flood >= 0.5 else "ninguno"
-            confidence = flood if label == "inundacion" else 1.0 - flood
         severity: Severity | None = None
         if label in EVENT_LABELS:
             severity_logits = np.array(
@@ -138,8 +149,9 @@ class PhotoClassifier:
         scores: dict[str, float] = {
             name: round(float(p), 4) for name, p in zip(LABELS, probabilities, strict=True)
         }
-        if flood is not None:
-            scores["flood_head"] = round(flood, 4)
         return Classification(
-            label=label, confidence=round(confidence, 4), severity=severity, scores=scores
+            label=label,
+            confidence=round(float(probabilities[index]), 4),
+            severity=severity,
+            scores=scores,
         )

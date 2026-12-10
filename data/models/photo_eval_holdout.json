@@ -1,0 +1,83 @@
+{
+  "photos": 59,
+  "skipped": [],
+  "accuracy": 0.898,
+  "per_class": {
+    "derrumbe": {
+      "support": 17,
+      "recall": 0.882,
+      "precision": 0.833
+    },
+    "inundacion": {
+      "support": 8,
+      "recall": 1.0,
+      "precision": 1.0
+    },
+    "incendio": {
+      "support": 9,
+      "recall": 0.667,
+      "precision": 1.0
+    },
+    "ninguno": {
+      "support": 25,
+      "recall": 0.96,
+      "precision": 0.889
+    }
+  },
+  "event_vs_none": {
+    "events_detected_as_some_event": "31/34",
+    "normal_photos_flagged_as_event": "1/25"
+  },
+  "published_as_reliable_at_0.6": {
+    "events_with_the_right_class": "29/34",
+    "normal_photos": "1/25"
+  },
+  "confusion": {
+    "derrumbe->derrumbe": 15,
+    "derrumbe->ninguno": 2,
+    "incendio->derrumbe": 2,
+    "incendio->incendio": 6,
+    "incendio->ninguno": 1,
+    "inundacion->inundacion": 8,
+    "ninguno->derrumbe": 1,
+    "ninguno->ninguno": 24
+  },
+  "mistakes": [
+    {
+      "file": "derrumbe/Land_slide_near_Dingboche.jpg",
+      "truth": "derrumbe",
+      "predicted": "ninguno",
+      "confidence": 0.5038
+    },
+    {
+      "file": "derrumbe/Corrimiento_de_tierra__La_Pintada__Atoyac_de_Alvarez__Gro._-_panoramio.jpg",
+      "truth": "derrumbe",
+      "predicted": "ninguno",
+      "confidence": 0.5393
+    },
+    {
+      "file": "incendio/Forest_fire_fighting__833_.jpg",
+      "truth": "incendio",
+      "predicted": "ninguno",
+      "confidence": 0.546
+    },
+    {
+      "file": "incendio/Incendios_del_2023_03.jpg",
+      "truth": "incendio",
+      "predicted": "derrumbe",
+      "confidence": 0.8602
+    },
+    {
+      "file": "incendio/Ixiamas_en_peligro.jpg",
+      "truth": "incendio",
+      "predicted": "derrumbe",
+      "confidence": 0.7338
+    },
+    {
+      "file": "ninguno/Cerro_Guacamaya__Mitu__Vaupes_-_panoramio.jpg",
+      "truth": "ninguno",
+      "predicted": "derrumbe",
+      "confidence": 0.9721
+    }
+  ]
+}
