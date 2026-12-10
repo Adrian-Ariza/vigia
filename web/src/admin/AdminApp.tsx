@@ -8,6 +8,8 @@ import {
   fetchBarrios,
   fetchRisk,
   fetchScenario,
+  MAX_NOTE_LENGTH,
+  putAdminNote,
   putAdminScenario,
   type AdminReport,
   type AdminReportList,
@@ -258,14 +260,109 @@ function ScoreBars({ report }: { report: AdminReport }) {
   )
 }
 
+/** What else changes when a report is deleted, besides losing the report and its photo. */
+function deleteConsequence(report: AdminReport): string {
+  if (report.trust === 'sospechoso') return 'Solo lo ves tú; se borra junto con su foto.'
+  return report.label === 'derrumbe' || report.label === 'inundacion'
+    ? 'Es público: desaparecerá del mapa y dejará de subir el riesgo de las cuadras cercanas.'
+    : 'Es público: desaparecerá del mapa y de las alertas recientes.'
+}
+
+function NoteEditor({
+  token,
+  report,
+  onSaved,
+  onAccessError,
+}: {
+  token: string
+  report: AdminReport
+  onSaved: (report: AdminReport) => void
+  onAccessError: () => void
+}) {
+  const [draft, setDraft] = useState(report.note)
+  const [saving, setSaving] = useState(false)
+  const [status, setStatus] = useState<string | null>(null)
+  const changed = draft.trim() !== report.note
+
+  async function save(note: string) {
+    setSaving(true)
+    setStatus(null)
+    try {
+      const updated = await putAdminNote(token, report.id, note)
+      setDraft(updated.note)
+      onSaved(updated)
+      setStatus(updated.note ? 'Nota guardada.' : 'Nota eliminada.')
+    } catch (e: unknown) {
+      if (e instanceof AdminAccessError) onAccessError()
+      setStatus(e instanceof Error ? e.message : String(e))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <form
+      className="note-editor"
+      onSubmit={(event) => {
+        event.preventDefault()
+        save(draft)
+      }}
+    >
+      <label htmlFor={`note-${report.id}`}>
+        <h3>Nota del administrador</h3>
+      </label>
+      <textarea
+        id={`note-${report.id}`}
+        value={draft}
+        maxLength={MAX_NOTE_LENGTH}
+        rows={3}
+        placeholder="Por ejemplo: verificado en campo, foto duplicada, ya atendido por bomberos..."
+        onChange={(e) => {
+          setDraft(e.target.value)
+          setStatus(null)
+        }}
+      />
+      <div className="note-meta muted small">
+        <span>
+          Privada: no aparece en el mapa público
+          {report.note_updated_at &&
+            ` · editada el ${new Date(report.note_updated_at).toLocaleString('es-CO')}`}
+        </span>
+        <span>
+          {draft.length}/{MAX_NOTE_LENGTH}
+        </span>
+      </div>
+      <div className="row">
+        <button type="submit" className="primary" disabled={saving || !changed}>
+          Guardar nota
+        </button>
+        {report.note && (
+          <button type="button" disabled={saving} onClick={() => save('')}>
+            Borrar nota
+          </button>
+        )}
+      </div>
+      {status && (
+        <p className="muted small" role="status">
+          {status}
+        </p>
+      )}
+    </form>
+  )
+}
+
 function ReportDetail({
   token,
   report,
   onDelete,
+  onNoteSaved,
+  onAccessError,
 }: {
   token: string
   report: AdminReport
   onDelete: () => void
+  onNoteSaved: (report: AdminReport) => void
+  onAccessError: () => void
 }) {
   const created = new Date(report.created_at).toLocaleString('es-CO')
   const scenario =
@@ -316,13 +413,19 @@ function ReportDetail({
       </dl>
       <h3>Probabilidad por clase</h3>
       <ScoreBars report={report} />
-      {report.trust === 'sospechoso' ? (
+      <NoteEditor
+        key={report.id}
+        token={token}
+        report={report}
+        onSaved={onNoteSaved}
+        onAccessError={onAccessError}
+      />
+      <div className="detail-danger">
         <button type="button" className="danger" onClick={onDelete}>
-          Eliminar reporte sospechoso
+          Eliminar reporte
         </button>
-      ) : (
-        <p className="muted small">Los reportes confiables son públicos y no se pueden eliminar desde aquí.</p>
-      )}
+        <span className="muted small">{deleteConsequence(report)}</span>
+      </div>
     </article>
   )
 }
@@ -355,8 +458,9 @@ function ConfirmDelete({
         onClick={(e) => e.stopPropagation()}
       >
         <h2 id="confirm-title">¿Eliminar el reporte #{report.id}?</h2>
+        {report.trust === 'confiable' && <p className="suspicion">{deleteConsequence(report)}</p>}
         <p>
-          Se borran el reporte y su foto del servidor. Esta acción no se puede deshacer.
+          Se borran el reporte, su foto y su nota del servidor. Esta acción no se puede deshacer.
         </p>
         <div className="row">
           <button type="button" onClick={onCancel} disabled={busy}>
@@ -698,6 +802,8 @@ function ReportsView({
   selectedId,
   onSelect,
   onDelete,
+  onNoteSaved,
+  onAccessError,
 }: {
   token: string
   data: AdminReportList | null
@@ -706,6 +812,8 @@ function ReportsView({
   selectedId: number | null
   onSelect: (id: number) => void
   onDelete: (report: AdminReport) => void
+  onNoteSaved: (report: AdminReport) => void
+  onAccessError: () => void
 }) {
   const shown = useMemo(
     () => (data?.reports ?? []).filter((r) => filter === 'todos' || r.trust === filter),
@@ -719,7 +827,8 @@ function ReportsView({
         <div>
           <h1>Reportes</h1>
           <p className="muted">
-            Los confiables son públicos; los sospechosos solo los ves tú y puedes eliminarlos.
+            Los confiables son públicos y los sospechosos solo los ves tú. Puedes anotar o eliminar
+            cualquiera.
           </p>
         </div>
       </header>
@@ -753,8 +862,14 @@ function ReportsView({
                   >
                     <AdminPhoto token={token} report={r} className="thumb" />
                     <span className="row-main">
-                      <b>
+                      <b className="row-title">
                         #{r.id} · {LABEL_TEXT[r.label]}
+                        {r.note && (
+                          <span className="note-flag" title={r.note}>
+                            <UiIcon name="note" size={15} />
+                            <span className="sr-only">Tiene nota</span>
+                          </span>
+                        )}
                       </b>
                       <span className="muted small">
                         {r.barrio} · {new Date(r.created_at).toLocaleString('es-CO')}
@@ -773,7 +888,13 @@ function ReportsView({
 
         <div className="admin-side">
           {selected ? (
-            <ReportDetail token={token} report={selected} onDelete={() => onDelete(selected)} />
+            <ReportDetail
+              token={token}
+              report={selected}
+              onDelete={() => onDelete(selected)}
+              onNoteSaved={onNoteSaved}
+              onAccessError={onAccessError}
+            />
           ) : (
             <section className="card">
               <p className="muted">Selecciona un reporte para ver su información.</p>
@@ -862,6 +983,14 @@ function Dashboard({ token, onSignOut }: { token: string; onSignOut: () => void 
     setFilter('todos')
     setSelectedId(report.id)
     go('reportes')
+  }
+
+  function noteSaved(updated: AdminReport) {
+    setData((current) =>
+      current
+        ? { ...current, reports: current.reports.map((r) => (r.id === updated.id ? updated : r)) }
+        : current,
+    )
   }
 
   async function confirmDelete() {
@@ -962,6 +1091,8 @@ function Dashboard({ token, onSignOut }: { token: string; onSignOut: () => void 
             selectedId={selectedId}
             onSelect={setSelectedId}
             onDelete={setToDelete}
+            onNoteSaved={noteSaved}
+            onAccessError={onSignOut}
           />
         )}
 

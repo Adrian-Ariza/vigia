@@ -26,6 +26,7 @@ import {
 import { RiskMap, type MapLayers } from '../RiskMap'
 
 const POLL_MS = 3000
+const RESYNC_EVERY = 10
 const TOAST_MS = 7000
 const REPORT_TTL_MS = 72 * 60 * 60 * 1000
 const REAL_FORECAST: Scenario = { extraRainMm: 0, monthRainMm: null }
@@ -75,29 +76,32 @@ export default function CitizenApp() {
     return () => controller.abort()
   }, [])
 
-  // New reliable reports and the shared rain scenario (set by the administrator).
+  // New reliable reports and the shared rain scenario (set by the administrator). Every few
+  // polls the whole list is fetched again, so reports the administrator deleted disappear.
   useEffect(() => {
+    let list: Report[] = []
     let latestId = 0
-    let first = true
+    let polls = 0
     let stopped = false
     async function poll() {
+      const first = polls === 0
+      const resync = !first && polls % RESYNC_EVERY === 0
+      polls += 1
       try {
-        const [data, shared] = await Promise.all([fetchReports(latestId), fetchScenario()])
+        const [data, shared] = await Promise.all([fetchReports(resync ? 0 : latestId), fetchScenario()])
         if (stopped) return
         setScenario((current) => (sameScenario(current, shared) ? current : shared))
         const cutoff = Date.now() - REPORT_TTL_MS
-        if (data.reports.length > 0) {
-          latestId = data.latest_id
-          setReports((current) =>
-            [...current, ...data.reports].filter((r) => new Date(r.created_at).getTime() >= cutoff),
-          )
-          setReportsVersion((v) => v + 1)
-          if (!first) setToast(data.reports[data.reports.length - 1])
-        }
+        const fresh = (r: Report) => new Date(r.created_at).getTime() >= cutoff
+        const next = resync ? data.reports.filter(fresh) : [...list, ...data.reports].filter(fresh)
+        latestId = Math.max(latestId, data.latest_id)
+        if (next.map((r) => r.id).join() === list.map((r) => r.id).join()) return
+        list = next
+        setReports(next)
+        setReportsVersion((v) => v + 1)
+        if (!first && !resync && data.reports.length > 0) setToast(data.reports[data.reports.length - 1])
       } catch {
         // the next poll retries
-      } finally {
-        first = false
       }
     }
     poll()

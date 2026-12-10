@@ -145,7 +145,11 @@ export interface AdminReport extends Report {
   scores: Partial<Record<ReportLabel, number>>
   trust: Trust
   suspicion_reason: string | null
+  note: string
+  note_updated_at: string | null
 }
+
+export const MAX_NOTE_LENGTH = 1000
 
 export interface AdminReportList {
   reports: AdminReport[]
@@ -192,6 +196,15 @@ export async function putAdminScenario(
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ extra_rain_mm: extraRainMm, month_rain_mm: monthRainMm }),
   })
+}
+
+export async function putAdminNote(token: string, id: number, note: string): Promise<AdminReport> {
+  const response = await adminFetch(token, `/api/admin/reports/${id}/note`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ note }),
+  })
+  return (await response.json()) as AdminReport
 }
 
 export async function deleteAdminReport(token: string, id: number): Promise<void> {

@@ -137,6 +137,10 @@ select:focus-visible {
   background: var(--brand-dark);
 }
 
+.primary:disabled:hover {
+  background: var(--brand);
+}
+
 .danger {
   background: var(--high);
   border-color: var(--high);
@@ -146,6 +150,10 @@ select:focus-visible {
 
 .danger:hover:not(:disabled) {
   background: #8f2a17;
+}
+
+.danger:disabled:hover {
+  background: var(--high);
 }
 
 /* Top bar, shared by both views */

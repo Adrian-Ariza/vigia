@@ -34,6 +34,7 @@ const UI_ICON_PATHS = {
   arrow: 'M5 12 H19 M13 6 L19 12 L13 18',
   shield: 'M12 3 L19 6 V11 C19 16 15.5 19.5 12 21 C8.5 19.5 5 16 5 11 V6 Z M9 12 L11 14 L15 10',
   alert: 'M12 4 L21 19 H3 Z M12 10 V14 M12 16.5 h0.01',
+  note: 'M5 4 H15 L19 8 V20 H5 Z M15 4 V8 H19 M8 12 H16 M8 16 H13',
 } as const
 
 export type UiIconName = keyof typeof UI_ICON_PATHS

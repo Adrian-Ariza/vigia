@@ -247,7 +247,7 @@ Mapa de riesgo con filtros por tipo de evento, capas (reportes, riesgo y límite
 
 Tiene tres secciones: **Resumen** (indicadores del periodo elegido, mapa con lo que ve el público, actividad reciente, reportes por tipo, tendencia diaria y nivel del modelo), **Reportes** y **Escenario de lluvia**. Todos los datos salen de la API existente; los gráficos se calculan en el navegador con la lista de reportes.
 
-Permite consultar todos los reportes guardados, ver sus fotografías, su clasificación y la probabilidad de cada clase, distinguir los confiables de los sospechosos (con el motivo), eliminar los sospechosos y ajustar el escenario de lluvia de la demostración.
+Permite consultar todos los reportes guardados, ver sus fotografías, su clasificación y la probabilidad de cada clase, distinguir los confiables de los sospechosos (con el motivo), añadir una nota privada a cualquier reporte, eliminar cualquier reporte y ajustar el escenario de lluvia de la demostración. Al eliminar un reporte confiable, desaparece del mapa público (las páginas abiertas lo quitan en menos de 30 segundos) y, si era un derrumbe o una inundación, deja de subir el riesgo de las cuadras cercanas.
 
 Para activarlo se define un token en `.env`, de al menos 16 caracteres:
 
@@ -263,7 +263,8 @@ En el panel se ingresa ese token. Se guarda solo durante la sesión del navegado
 |---|---|---|
 | Ver el mapa, los reportes confiables y sus fotografías | Sí | Sí |
 | Ver reportes sospechosos o sus fotografías | No (404) | Sí |
-| Eliminar un reporte | No | Solo los sospechosos (los confiables responden 409) |
+| Eliminar un reporte | No | Sí, confiable o sospechoso |
+| Ver o editar la nota de un reporte | No (la API pública no la incluye) | Sí |
 | Cambiar el escenario de lluvia | No | Sí |
 
 Las rutas de administración exigen la cabecera `Authorization: Bearer <token>`. Sin `VIGIA_ADMIN_TOKEN` responden 503, y después de 10 intentos fallidos por minuto desde la misma dirección responden 429.
@@ -273,7 +274,8 @@ Las rutas de administración exigen la cabecera `Authorization: Bearer <token>`.
 | `GET /api/admin/session` | Verifica el token. |
 | `GET /api/admin/reports?trust=` | Todos los reportes guardados, con su confiabilidad, probabilidades por clase y coordenadas. |
 | `GET /api/admin/reports/{id}/photo` | Fotografía de cualquier reporte. |
-| `DELETE /api/admin/reports/{id}` | Elimina un reporte sospechoso y su fotografía. |
+| `PUT /api/admin/reports/{id}/note` | Guarda la nota privada del reporte (`{"note": "..."}`, hasta 1000 caracteres; vacía la borra). |
+| `DELETE /api/admin/reports/{id}` | Elimina cualquier reporte, con su fotografía y su nota. |
 | `PUT /api/admin/scenario` | Cambia el escenario de lluvia que muestra el mapa público y con el que se comparan los reportes. |
 
 ## Limitaciones de los datos

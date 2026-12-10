@@ -772,6 +772,62 @@
   background: var(--brand);
 }
 
+.row-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.note-flag {
+  display: inline-flex;
+  color: var(--brand-dark);
+}
+
+/* Note */
+.note-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px 0 18px;
+  padding-top: 4px;
+  border-top: 1px solid var(--rule);
+}
+
+.note-editor h3 {
+  margin-bottom: 0;
+}
+
+.note-editor textarea {
+  font: inherit;
+  font-size: 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  resize: vertical;
+  min-height: 76px;
+  color: var(--ink);
+}
+
+.note-editor textarea:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.note-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.detail-danger {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+
 /* Confirmation */
 .modal-backdrop {
   position: fixed;
