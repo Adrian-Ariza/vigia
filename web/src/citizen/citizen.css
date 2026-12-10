@@ -414,3 +414,10 @@
     font-size: 13px;
   }
 }
+
+.weather-details { display: grid; gap: .4rem; margin: .8rem 0; font-size: .85rem; }
+.weather-details div { display: flex; justify-content: space-between; gap: .5rem; }
+.weather-details dd { margin: 0; font-weight: 700; white-space: nowrap; }
+.rain-simulator { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.rain-simulator label { width: 100%; }
+.rain-simulator input { width: 5.5rem; padding: .45rem; font: inherit; color: inherit; background: transparent; border: 1px solid currentColor; border-radius: .4rem; }

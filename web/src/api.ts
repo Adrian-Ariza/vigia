@@ -53,12 +53,22 @@ export interface BarrioProperties {
   cells: number
 }
 
+export interface ShortForecast {
+  current_mm: number | null
+  current_interval_minutes: number | null
+  next_24h_mm: number | null
+  peak_hour_mm: number | null
+  max_hour_probability: number | null
+}
+
 export interface RiskResponse {
   today: string
   rain_source: 'open-meteo' | 'snapshot'
   rain_fetched_at: string
   extra_rain_mm: number
   month_rain_mm: number | null
+  weather_24h?: ShortForecast | null
+  extra_24h_mm?: number
   rain: Record<string, number>
   trigger: { index: number; level: Level; factors: Factor[] }
   summary: Record<string, Record<Level, number>>
@@ -83,13 +93,15 @@ export interface Explanation {
 
 export interface Scenario {
   extraRainMm: number
+  extra24hMm?: number
   monthRainMm: number | null
 }
 
 export type Barrios = FeatureCollection<Polygon | MultiPolygon, BarrioProperties>
 
-function scenarioParams({ extraRainMm, monthRainMm }: Scenario): string {
+function scenarioParams({ extraRainMm, monthRainMm, extra24hMm }: Scenario): string {
   const params = new URLSearchParams({ extra_rain_mm: String(extraRainMm) })
+  if (extra24hMm) params.set('extra_24h_mm', String(extra24hMm))
   if (monthRainMm !== null) params.set('month_rain_mm', String(monthRainMm))
   return params.toString()
 }

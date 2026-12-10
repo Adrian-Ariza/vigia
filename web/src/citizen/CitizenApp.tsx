@@ -28,6 +28,7 @@ import { RiskMap, type MapLayers } from '../RiskMap'
 
 const POLL_MS = 3000
 const RESYNC_EVERY = 10
+const WEATHER_REFRESH_MS = 60_000
 const TOAST_MS = 7000
 const REPORT_TTL_MS = 72 * 60 * 60 * 1000
 const REAL_FORECAST: Scenario = { extraRainMm: 0, monthRainMm: null }
@@ -54,6 +55,13 @@ export default function CitizenApp() {
   const [config, setConfig] = useState<AppConfig | null>(null)
   const [barrios, setBarrios] = useState<Barrios | null>(null)
   const [scenario, setScenario] = useState<Scenario>(REAL_FORECAST)
+  const [extra24hMm, setExtra24hMm] = useState<number | null>(null)
+  const [rainInput, setRainInput] = useState('60')
+  const mapScenario = useMemo(
+    () => extra24hMm === null ? scenario : { ...REAL_FORECAST, extra24hMm },
+    [scenario, extra24hMm],
+  )
+  const [weatherVersion, setWeatherVersion] = useState(0)
   const [risk, setRisk] = useState<RiskResponse | null>(null)
   const [reports, setReports] = useState<Report[]>([])
   const [reportsVersion, setReportsVersion] = useState(0)
@@ -121,8 +129,13 @@ export default function CitizenApp() {
   }, [toast])
 
   useEffect(() => {
+    const timer = setInterval(() => setWeatherVersion((version) => version + 1), WEATHER_REFRESH_MS)
+    return () => clearInterval(timer)
+  }, [])
+
+  useEffect(() => {
     const controller = new AbortController()
-    fetchRisk(scenario, controller.signal)
+    fetchRisk(mapScenario, controller.signal)
       .then((data) => {
         setRisk(data)
         setError(null)
@@ -131,18 +144,18 @@ export default function CitizenApp() {
         if (!controller.signal.aborted) setError(String(e))
       })
     return () => controller.abort()
-  }, [scenario, reportsVersion])
+  }, [mapScenario, reportsVersion, weatherVersion])
 
   useEffect(() => {
     if (!selectedCellId) return
     const controller = new AbortController()
-    fetchExplanation(selectedCellId, scenario, controller.signal)
+    fetchExplanation(selectedCellId, mapScenario, controller.signal)
       .then(setExplanation)
       .catch((e: unknown) => {
         if (!controller.signal.aborted) setError(String(e))
       })
     return () => controller.abort()
-  }, [selectedCellId, scenario, reportsVersion])
+  }, [selectedCellId, mapScenario, reportsVersion, weatherVersion])
 
   const shownReports = useMemo(
     () => reports.filter((r) => r.label !== 'ninguno' && visibleEvents.has(r.label)),
@@ -157,7 +170,8 @@ export default function CitizenApp() {
   const barrioNames = Object.fromEntries(
     (barrios?.features ?? []).map((f) => [f.properties.barrio_id, f.properties.name]),
   )
-  const simulated = !sameScenario(scenario, REAL_FORECAST)
+  const simulated = Boolean(risk?.extra_24h_mm || risk?.extra_rain_mm || risk?.month_rain_mm != null)
+  const weather = risk?.weather_24h
 
   function toggleEvent(label: EventLabel) {
     setVisibleEvents((current) => {
@@ -281,8 +295,10 @@ export default function CitizenApp() {
         />
         {simulated && (
           <div className="scenario-banner" role="status">
-            Escenario simulado: {scenario.extraRainMm} mm extra en 3 días
-            {scenario.monthRainMm !== null && ` · ${scenario.monthRainMm} mm el último mes`}
+            {risk?.extra_24h_mm
+              ? `Simulación personal · ${risk.extra_24h_mm} mm extra en 24 horas`
+              : `Escenario compartido · ${risk?.extra_rain_mm ?? 0} mm extra en 3 días`}
+            {risk?.month_rain_mm != null && ` · ${risk.month_rain_mm} mm el último mes`}
           </div>
         )}
         {config?.bot_url && <BotPoster botUrl={config.bot_url} />}
@@ -314,13 +330,39 @@ export default function CitizenApp() {
                 <span className="muted small">el último mes</span>
               </div>
             </div>
+            {weather && (
+              <dl className="weather-details">
+                <div><dt>Lluvia actual{weather.current_interval_minutes ? ` (últimos ${weather.current_interval_minutes} min)` : ''}</dt><dd>{weather.current_mm === null ? '—' : `${weather.current_mm} mm`}</dd></div>
+                <div><dt>Lluvia prevista en 24 h</dt><dd>{weather.next_24h_mm === null ? '—' : `${weather.next_24h_mm} mm`}</dd></div>
+                <div><dt>Hora de mayor intensidad</dt><dd>{weather.peak_hour_mm === null ? '—' : `${weather.peak_hour_mm} mm/h`}</dd></div>
+                <div><dt>Probabilidad horaria máxima</dt><dd>{weather.max_hour_probability === null ? '—' : `${weather.max_hour_probability} %`}</dd></div>
+              </dl>
+            )}
             <p className="muted small">
               {risk.rain_source === 'open-meteo' ? 'Pronóstico de Open-Meteo' : 'Datos guardados'} ·{' '}
               {risk.today}
-              {simulated && ' · incluye el escenario simulado'}
+              {simulated && ' · el acumulado de 3 días incluye la simulación'}
             </p>
           </section>
         )}
+
+        <section className="card">
+          <h2>Simular lluvia</h2>
+          <p className="muted small">Suma lluvia a las próximas 24 horas del pronóstico real de Pamplona. Solo cambia tu mapa.</p>
+          <form className="rain-simulator" onSubmit={(event) => {
+            event.preventDefault()
+            const amount = Number(rainInput)
+            if (Number.isFinite(amount) && amount >= 1 && amount <= 300) setExtra24hMm(amount)
+          }}>
+            <label htmlFor="rain-extra">Lluvia adicional (mm)</label>
+            <input id="rain-extra" type="number" min="1" max="300" step="1" required value={rainInput} onChange={(event) => setRainInput(event.target.value)} />
+            <button type="submit" className="button primary">Simular</button>
+            {extra24hMm !== null && <button type="button" className="button" onClick={() => setExtra24hMm(null)}>Quitar simulación</button>}
+          </form>
+          {risk?.extra_24h_mm && weather?.next_24h_mm != null ? (
+            <p className="small" role="status">{(weather.next_24h_mm + risk.extra_24h_mm).toFixed(1)} mm en 24 h bajo la simulación.</p>
+          ) : null}
+        </section>
 
         {risk && (
           <section className="card level">

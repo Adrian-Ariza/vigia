@@ -7,7 +7,8 @@ and cells within `NEIGHBOUR_RADIUS_M` go up one level, for `REPORT_TTL`.
 import json
 import threading
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
+from datetime import timedelta
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -87,7 +88,10 @@ class Trigger:
 
 
 def trigger_features(
-    series: RainSeries, extra_rain_mm: float, month_rain_mm: float | None = None
+    series: RainSeries,
+    extra_rain_mm: float,
+    month_rain_mm: float | None = None,
+    extra_24h_mm: float = 0.0,
 ) -> dict[str, float]:
     """Features for today.
 
@@ -99,9 +103,15 @@ def trigger_features(
         raise ValueError(f"extra_rain_mm must be between 0 and {MAX_EXTRA_RAIN_MM}")
     if month_rain_mm is not None and not 0 <= month_rain_mm <= MAX_MONTH_RAIN_MM:
         raise ValueError(f"month_rain_mm must be between 0 and {MAX_MONTH_RAIN_MM}")
-    daily = pd.DataFrame(
-        {"date": pd.to_datetime(series.dates), "precipitation_mm": series.precipitation_mm}
-    )
+    if not 0 <= extra_24h_mm <= MAX_EXTRA_RAIN_MM:
+        raise ValueError(f"extra_24h_mm must be between 0 and {MAX_EXTRA_RAIN_MM}")
+    precipitation = series.precipitation_mm.copy()
+    if extra_24h_mm:
+        today_fraction = series.short_forecast.hours_today / 24 if series.short_forecast else 1.0
+        precipitation[series.dates.index(series.today)] += extra_24h_mm * today_fraction
+        tomorrow = series.today + timedelta(days=1)
+        precipitation[series.dates.index(tomorrow)] += extra_24h_mm * (1 - today_fraction)
+    daily = pd.DataFrame({"date": pd.to_datetime(series.dates), "precipitation_mm": precipitation})
     table = rain_features(daily).set_index("date")
     row = table.loc[pd.Timestamp(series.today), list(TRIGGER_FEATURES)].to_numpy(dtype=float)
     features = dict(zip(TRIGGER_FEATURES, (float(v) for v in row), strict=True))
@@ -180,10 +190,13 @@ class RiskService:
         raise OutsideDemoAreaError("Barrio desconocido")
 
     def trigger(
-        self, extra_rain_mm: float = 0.0, month_rain_mm: float | None = None
+        self,
+        extra_rain_mm: float = 0.0,
+        month_rain_mm: float | None = None,
+        extra_24h_mm: float = 0.0,
     ) -> tuple[Trigger, RainSeries]:
         series = self._forecast.get()
-        features = trigger_features(series, extra_rain_mm, month_rain_mm)
+        features = trigger_features(series, extra_rain_mm, month_rain_mm, extra_24h_mm)
         matrix = xgb.DMatrix(np.array([[features[n] for n in TRIGGER_FEATURES]]))
         index = float(self._booster.predict(matrix)[0])
         contributions = self._booster.predict(matrix, pred_contribs=True)[0][:-1]
@@ -215,8 +228,10 @@ class RiskService:
         extra_rain_mm: float = 0.0,
         month_rain_mm: float | None = None,
         reports: Sequence[Report] = (),
+        *,
+        extra_24h_mm: float = 0.0,
     ) -> dict[str, Any]:
-        trigger, series = self.trigger(extra_rain_mm, month_rain_mm)
+        trigger, series = self.trigger(extra_rain_mm, month_rain_mm, extra_24h_mm)
         events, raised = self.report_effects(reports)
         features = []
         summary: dict[str, dict[str, int]] = {}
@@ -251,6 +266,8 @@ class RiskService:
             "today": series.today.isoformat(),
             "rain_source": series.source,
             "rain_fetched_at": series.fetched_at,
+            "weather_24h": asdict(series.short_forecast) if series.short_forecast else None,
+            "extra_24h_mm": extra_24h_mm,
             "extra_rain_mm": extra_rain_mm,
             "month_rain_mm": month_rain_mm,
             "rain": {k: round(v, 1) for k, v in trigger.features.items() if k.endswith("_mm")},
@@ -269,12 +286,14 @@ class RiskService:
         extra_rain_mm: float = 0.0,
         month_rain_mm: float | None = None,
         reports: Sequence[Report] = (),
+        *,
+        extra_24h_mm: float = 0.0,
     ) -> dict[str, Any]:
         cell = self._cells_by_id.get(cell_id)
         if cell is None:
             raise KeyError(cell_id)
         props = cell["properties"]
-        trigger, _ = self.trigger(extra_rain_mm, month_rain_mm)
+        trigger, _ = self.trigger(extra_rain_mm, month_rain_mm, extra_24h_mm)
         model_level = combine(props["susceptibility_level"], trigger.level)
         events, raised = self.report_effects(reports)
         terrain = props["terrain_factors"]

@@ -24,12 +24,51 @@ CACHE_TTL_S = 3600
 
 
 @dataclass(frozen=True)
+class ShortForecast:
+    current_mm: float | None
+    current_interval_minutes: int | None
+    next_24h_mm: float | None
+    peak_hour_mm: float | None
+    max_hour_probability: int | None
+    hours_today: float
+
+
+def parse_short_forecast(payload: dict[str, Any]) -> ShortForecast | None:
+    current = payload.get("current") or {}
+    if not current.get("time"):
+        return None
+    current_time = dt.datetime.fromisoformat(current["time"])
+    hourly = payload.get("hourly") or {}
+    end = current_time + dt.timedelta(hours=24)
+    times = hourly.get("time") or []
+    upcoming = [
+        i for i, time in enumerate(times) if current_time < dt.datetime.fromisoformat(time) <= end
+    ]
+
+    def values(name: str) -> list[float]:
+        column = hourly.get(name) or []
+        return [float(column[i]) for i in upcoming if i < len(column) and column[i] is not None]
+
+    rain = values("precipitation")
+    probabilities = values("precipitation_probability")
+    return ShortForecast(
+        current_mm=current.get("precipitation"),
+        current_interval_minutes=current["interval"] // 60 if current.get("interval") else None,
+        next_24h_mm=round(sum(rain), 1) if len(rain) == 24 else None,
+        peak_hour_mm=max(rain) if len(rain) == 24 else None,
+        max_hour_probability=int(max(probabilities)) if len(probabilities) == 24 else None,
+        hours_today=24 - current_time.hour - current_time.minute / 60,
+    )
+
+
+@dataclass(frozen=True)
 class RainSeries:
     dates: list[dt.date]
     precipitation_mm: list[float]
     today: dt.date
     source: str  # "open-meteo" or "snapshot"
     fetched_at: str
+    short_forecast: ShortForecast | None = None
 
 
 def parse_forecast(payload: dict[str, Any], source: str, fetched_at: str) -> RainSeries:
@@ -47,6 +86,7 @@ def parse_forecast(payload: dict[str, Any], source: str, fetched_at: str) -> Rai
         today=dates[-FORECAST_DAYS],
         source=source,
         fetched_at=fetched_at,
+        short_forecast=parse_short_forecast(payload),
     )
 
 
@@ -77,6 +117,8 @@ class ForecastProvider:
             "latitude": self._lat,
             "longitude": self._lon,
             "daily": "precipitation_sum",
+            "current": "precipitation",
+            "hourly": "precipitation,precipitation_probability",
             "past_days": PAST_DAYS,
             "forecast_days": FORECAST_DAYS,
             "timezone": "America/Bogota",
