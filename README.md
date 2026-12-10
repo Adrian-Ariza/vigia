@@ -2,8 +2,8 @@
 
 Sistema de evaluación del riesgo de deslizamientos en barrios de ladera de Pamplona, Norte de Santander, Colombia. El análisis se realiza sobre una cuadrícula de 100 metros y se complementa con reportes fotográficos enviados por los ciudadanos a través de Telegram.
 
-**Estado:** etapa 4 de 6 (reportes ciudadanos).  
-**Pendiente:** ajustes finales de integración y preparación de la demostración.
+**Estado:** etapa 5 de 6 (vista ciudadana, panel de administración e incendios).  
+**Pendiente:** ensayo de la demostración.
 
 ## Etapa 1: construcción del conjunto de datos
 
@@ -83,12 +83,14 @@ El comando `vigia-build-demo-area` identifica las zonas con mayor susceptibilida
 
 Los límites utilizados son aproximados. Santa Marta aparece clasificado con amenaza alta por movimientos en masa en el diagnóstico del PBOT de Pamplona de 2015. Además, una tesis de la UIS registra antecedentes de deslizamientos en Santa Marta y El Progreso.
 
-### Controles del mapa
+### Escenario de lluvia
 
-El mapa cuenta con dos controles deslizantes:
+El escenario tiene dos valores, que el administrador ajusta desde su panel (ver la etapa 5):
 
-- **Lluvia adicional para los próximos 3 días:** permite agregar una cantidad de lluvia al pronóstico de Open-Meteo y observar cómo cambia el riesgo.
-- **Lluvia acumulada durante el último mes:** representa qué tan húmedo podría estar el suelo. Está desactivado inicialmente y, cuando no se modifica, se utiliza el valor observado.
+- **Lluvia adicional para los próximos 3 días:** se suma al pronóstico de Open-Meteo.
+- **Lluvia acumulada durante el último mes:** representa qué tan húmedo está el suelo. Si no se modifica, se utiliza el valor observado.
+
+El mapa público muestra siempre ese escenario y lo indica con un aviso cuando es simulado.
 
 El modelo de activación por lluvia es bastante sensible a las precipitaciones del mes anterior. Por ejemplo, durante la temporada seca, incluso 250 mm de lluvia en 3 días pueden mantener el riesgo en nivel "bajo". Sin embargo, después de un mes lluvioso, 60 mm pueden ser suficientes para alcanzar el nivel "alto".
 
@@ -100,7 +102,8 @@ Al seleccionar una celda del mapa se puede consultar por qué tiene ese nivel de
 vigia-build-demo-area                    # Genera data/demo/*.geojson (ya incluidos)
 cd web && npm install && npm run build && cd ..
 uvicorn vigia.api.app:create_app --factory --port 8000
-# Abrir http://localhost:8000
+# Mapa ciudadano:        http://localhost:8000
+# Panel administrador:   http://localhost:8000/admin/
 ```
 
 Durante el desarrollo se puede ejecutar `npm run dev` dentro de `web/`. Este comando utiliza un proxy para enviar las solicitudes `/api` al puerto 8000.
@@ -111,6 +114,7 @@ Durante el desarrollo se puede ejecutar `npm run dev` dentro de `web/`. Este com
 |---|---|
 | `GET /api/health` | Consulta el estado del servicio. |
 | `GET /api/barrios` | Devuelve los límites de los barrios. |
+| `GET /api/scenario` | Devuelve el escenario de lluvia activo. |
 | `GET /api/risk?extra_rain_mm=&month_rain_mm=` | Devuelve el nivel de riesgo de cada celda, la lluvia utilizada y el conteo de niveles por barrio. |
 | `GET /api/cells/{id}/explanation?extra_rain_mm=&month_rain_mm=` | Explica por qué una celda tiene determinado nivel de riesgo. |
 
@@ -120,53 +124,67 @@ Si no hay conexión a internet, la API utiliza el último pronóstico descargado
 
 Un ciudadano, o incluso un jurado durante la feria, puede enviar una fotografía al bot de Telegram y seleccionar el barrio donde se encuentra el problema. También puede compartir directamente su ubicación.
 
-La API analiza la fotografía, compara el resultado con el nivel de riesgo que muestra el mapa y almacena el reporte. En aproximadamente 3 segundos, el mapa muestra un nuevo punto, una notificación y la actualización del riesgo.
+La API analiza la fotografía, compara el resultado con el nivel de riesgo del escenario activo y almacena el reporte. En aproximadamente 3 segundos, el mapa muestra un nuevo punto, una notificación y la actualización del riesgo.
 
 ### Comparación entre los reportes y el modelo
 
-Los reportes se comparan con el escenario que está activo en el mapa. Para esto, el mapa envía los valores de sus controles deslizantes mediante `PUT /api/scenario`.
+Los reportes se comparan con el escenario activo, de modo que la demostración siga teniendo sentido durante la temporada seca.
 
-Esto permite que la demostración siga teniendo sentido incluso durante la temporada seca.
+| Resultado del análisis de la fotografía | Riesgo del modelo en esa ubicación | Resultado | ¿Es público? |
+|---|---|---|---|
+| Derrumbe o inundación con confianza igual o superior al 60 % | Medio o alto | Confirmado | Sí |
+| Derrumbe o inundación con confianza igual o superior al 60 % | Bajo | Alerta no prevista | Sí |
+| Incendio con confianza igual o superior al 60 % | No aplica | Evento reportado | Sí |
+| Evento con confianza inferior al 60 % | Cualquier nivel | Dudosa (solicita otra fotografía) | No, es sospechoso |
+| No se detecta ningún evento | Cualquier nivel | Sin evento | No, es sospechoso |
 
-| Resultado del análisis de la fotografía | Riesgo del modelo en esa ubicación | Resultado |
-|---|---|---|
-| Se detecta un evento con confianza igual o superior al 60 % | Medio o alto | Confirmado |
-| Se detecta un evento con confianza igual o superior al 60 % | Bajo | Alerta no prevista |
-| Se detecta un evento con confianza inferior al 60 % | Cualquier nivel | Dudosa (solicita otra fotografía) |
-| No se detecta ningún evento | Cualquier nivel | Sin evento |
+Los incendios no se comparan con el modelo porque Vigía predice deslizamientos, no incendios.
 
 ### Cómo se actualiza el mapa
 
 Se utiliza una regla fija, no un modelo aprendido.
 
-Durante las 72 horas posteriores a un evento confirmado o a una alerta no prevista, la celda donde se reportó el evento queda marcada como afectada. Además, las celdas que se encuentren a menos de 200 metros aumentan un nivel de riesgo.
+Durante las 72 horas posteriores a un derrumbe o una inundación confiables, la celda donde se reportó queda marcada como afectada. Además, las celdas que se encuentren a menos de 200 metros aumentan un nivel de riesgo.
 
-Las fotografías en las que no se detecta ningún evento, o que tienen una confianza baja, no modifican el mapa.
+Los incendios confiables aparecen en el mapa como reportes, pero no modifican el riesgo de deslizamiento. Los reportes sospechosos nunca modifican el mapa.
 
 ### Privacidad de los reportes
 
 Las fotografías se vuelven a codificar en formato JPEG y se eliminan sus metadatos. Esto también elimina la información GPS que el teléfono pudiera haber guardado en la imagen.
 
-El bot no envía ni almacena información sobre la identidad de quien realiza el reporte.
+El bot no envía ni almacena información sobre la identidad de quien realiza el reporte. La API pública tampoco expone las coordenadas exactas enviadas: el mapa ubica cada reporte en el centro de su cuadra.
 
 ### Clasificador de fotografías
 
-El sistema utiliza diferentes métodos para reconocer deslizamientos, incendios e inundaciones.
+- **Codificador:** CLIP (`openai/clip-vit-base-patch32`), con una revisión específica del modelo fijada para mantener la misma versión. Funciona con CPU mediante ONNX Runtime; PyTorch solo es necesario para volver a exportar el modelo.
+- **Clasificación:** una regresión logística de 4 clases (derrumbe, inundación, incendio y ninguno) sobre las representaciones de CLIP. La regularización se elige con validación cruzada de 5 particiones sobre los datos de entrenamiento, y las clases se ponderan porque las inundaciones son mucho más numerosas.
+- **Gravedad:** se estima con CLIP zero-shot (descripciones en inglés), porque no hay datos etiquetados de gravedad.
+- Si falta el archivo `event_head.json`, el clasificador vuelve a funcionar en modo zero-shot.
 
-- **Deslizamientos e incendios:** se utiliza CLIP (`openai/clip-vit-base-patch32`), con una revisión específica del modelo fijada para mantener la misma versión. Funciona mediante clasificación zero-shot, utilizando descripciones en inglés para cada categoría. También se incluyen ejemplos de situaciones normales, como paisajes de montaña sin ningún evento.
-- **Inundaciones:** se utiliza un clasificador de regresión logística sobre las representaciones de imágenes generadas por CLIP. Este clasificador fue entrenado con 160 fotografías de una versión reducida de AlleyFloodNet. Su función es diferenciar entre inundación y ausencia de evento cuando CLIP identifica una de esas dos posibilidades.
-- **Ejecución:** el sistema funciona con CPU mediante ONNX Runtime. PyTorch solo es necesario cuando se quiere volver a exportar el modelo.
+**Datos de entrenamiento (1.158 fotografías):**
+
+| Fuente | Derrumbe | Inundación | Incendio | Ninguno |
+|---|---|---|---|---|
+| AlleyFloodNet completo, división de entrenamiento | — | 468 | — | 380 |
+| Wikimedia Commons, revisadas una por una | 55 | 58 | 99 | 98 |
+
+Las fotografías de Commons se descargan con `vigia-fetch-commons-photos`, que solo conserva licencias que permiten modificar y reutilizar (dominio público, CC0, CC BY y CC BY-SA) y descarta títulos de imágenes satelitales y mapas. Después se revisaron todas a mano: las categorías de Commons tienen mucho ruido (de 269 candidatas a incendio, solo 99 mostraban fuego o humo; el resto eran mapas, imágenes satelitales, gráficas o zonas ya quemadas). La selección revisada está en `data/photo_training/curation.json` y la atribución de cada fotografía en `data/photo_training/attribution.json`.
+
+Las categorías de entrenamiento no coinciden con las de los conjuntos de evaluación, y los títulos de evaluación se excluyen al descargar.
 
 ### Resultados de las pruebas del clasificador
 
-| Conjunto de prueba | Resultado |
-|---|---|
-| División de prueba de AlleyFloodNet (40 fotografías no utilizadas durante el entrenamiento) | El clasificador de inundaciones obtuvo accuracy de 0.95, precision de 1.0 y recall de 0.9. CLIP sin entrenamiento obtuvo accuracy de 0.75 y precision de 0.667. |
-| 73 fotografías de Wikimedia Commons, distribuidas en 4 categorías | Accuracy de 0.877. Se detectaron los 39 eventos, pero 8 de las 34 fotografías normales fueron clasificadas incorrectamente como eventos. |
+Comparación entre el clasificador anterior (CLIP zero-shot más el clasificador de inundaciones entrenado con 160 fotografías) y el actual, sobre los mismos conjuntos de prueba:
 
-La principal limitación actual son los falsos positivos de deslizamientos en paisajes de montaña con muchas rocas.
+| Conjunto de prueba | Anterior | Actual |
+|---|---|---|
+| AlleyFloodNet, división de prueba completa (262 fotografías) | accuracy 0.863; 25,6 % de las fotografías normales marcadas como evento | accuracy 0.981; 1,6 % de las fotografías normales marcadas como evento |
+| Commons "dev", 73 fotografías (se usaron para ajustar las descripciones, así que es optimista) | accuracy 0.877; 39/39 eventos detectados; 8/34 fotografías normales marcadas como evento | accuracy 0.945; 35/39 eventos detectados; 0/34 fotografías normales marcadas como evento |
+| Commons "holdout", 59 fotografías revisadas a mano y nunca usadas para ajustar nada | accuracy 0.593; 34/34 eventos detectados; 23/25 fotografías normales marcadas como evento | accuracy 0.898; 31/34 eventos detectados; 1/25 fotografías normales marcadas como evento |
 
-AlleyFloodNet solamente aporta fotografías de inundaciones, por lo que todavía no se cuenta con un conjunto de datos de entrenamiento específico para deslizamientos.
+El cambio más importante es la reducción de falsas alarmas: el clasificador anterior confundía casi todos los paisajes de montaña colombianos con derrumbes. A cambio, ahora se escapan algunos eventos reales.
+
+Por clase, en el holdout: derrumbe 15/17, inundación 8/8, incendio 6/9 y ninguno 24/25. En el conjunto dev, los 9 incendios se detectaron. Los conjuntos de Commons son pequeños, así que estas cifras tienen un margen de error amplio. Los reportes detallados están en `data/models/photo/event_head_report.json`, `data/models/photo_eval_dev.json` y `data/models/photo_eval_holdout.json`.
 
 ### Cómo ejecutar el bot de Telegram
 
@@ -185,30 +203,71 @@ vigia-bot
 
 El mapa muestra un código QR que permite acceder al bot.
 
-Si Telegram no está disponible, el mapa también incluye un formulario para subir fotografías directamente desde la página, identificado como "Enviar un reporte desde aquí". Este formulario se oculta cuando está configurada la variable `VIGIA_REPORTS_TOKEN`.
+Si Telegram no está disponible, el mapa también incluye un formulario para subir fotografías directamente desde la página. Este formulario se oculta cuando está configurada la variable `VIGIA_REPORTS_TOKEN`.
 
 ### Archivos del modelo de fotografías
 
-La carpeta `data/models/photo/` contiene las representaciones de los textos utilizados por CLIP, el clasificador de inundaciones y los reportes.
+La carpeta `data/models/photo/` contiene las representaciones de los textos utilizados por CLIP, el clasificador de 4 clases (`event_head.json`) y sus reportes.
 
-El codificador de imágenes ONNX, que ocupa aproximadamente 350 MB, no está incluido en el repositorio. Para generarlo nuevamente se utilizan los siguientes comandos:
+El codificador de imágenes ONNX, que ocupa aproximadamente 350 MB, no está incluido en el repositorio. Para generarlo y volver a entrenar el clasificador:
 
 ```bash
 pip install -e ".[photo-export]"
 vigia-export-photo-model
-vigia-train-flood-head --data path/to/AlleyFloodNet_compacto
-vigia-eval-photo --images path/to/photos --labels path/to/labels.csv
+vigia-fetch-commons-photos --out data/raw/photo_train --per-label 150 \
+  --exclude-manifest data/raw/photo_eval/manifest.json \
+  --exclude-manifest data/raw/photo_eval_holdout/manifest.json
+vigia-train-photo-head --alleyfloodnet path/to/AlleyFloodNet --commons data/raw/photo_train
+vigia-eval-photo --images data/raw/photo_eval_holdout --labels data/photo_training/holdout_labels.csv
 ```
+
+Commons limita la cantidad de solicitudes por dirección IP. Si responde con error 429, la descarga espera y reintenta, y con `--max-seconds` se puede ejecutar por partes.
 
 ### Rutas de la API para los reportes
 
 | Ruta | Función |
 |---|---|
-| `GET/PUT /api/scenario` | Consulta o actualiza el escenario activo en el mapa, utilizado para comparar los reportes. |
 | `POST /api/reports` | Recibe una fotografía junto con `barrio_id` o las coordenadas `lat` y `lon`. |
-| `GET /api/reports?since_id=` | Consulta los reportes de las últimas 72 horas. |
-| `GET /api/reports/{id}/photo` | Devuelve la fotografía almacenada, sin metadatos. |
+| `GET /api/reports?since_id=` | Consulta los reportes confiables de las últimas 72 horas. |
+| `GET /api/reports/{id}/photo` | Devuelve la fotografía de un reporte confiable, sin metadatos. Los sospechosos responden 404. |
 | `GET /api/config`, `GET /api/bot-qr.svg` | Devuelve la configuración del bot y el código QR para mostrarlo en el mapa. |
+
+## Etapa 5: vista ciudadana y panel de administración
+
+### Vista ciudadana (`/`)
+
+Mapa de riesgo con filtros por tipo de evento, capas (reportes, riesgo y límites de barrios), leyenda, lluvia real de Open-Meteo con su nivel de activación, reportes confiables recientes, la explicación de cada cuadra y las opciones para reportar (bot de Telegram y formulario web). Solo muestra funciones que existen en el backend.
+
+### Panel de administración (`/admin/`)
+
+Permite consultar todos los reportes guardados, ver sus fotografías, su clasificación y la probabilidad de cada clase, distinguir los confiables de los sospechosos (con el motivo), eliminar los sospechosos y ajustar el escenario de lluvia de la demostración.
+
+Para activarlo se define un token en `.env`, de al menos 16 caracteres:
+
+```bash
+VIGIA_ADMIN_TOKEN=un-token-largo-y-aleatorio
+```
+
+En el panel se ingresa ese token. Se guarda solo durante la sesión del navegador.
+
+### Permisos, validados en el backend
+
+| Acción | Ciudadano | Administrador |
+|---|---|---|
+| Ver el mapa, los reportes confiables y sus fotografías | Sí | Sí |
+| Ver reportes sospechosos o sus fotografías | No (404) | Sí |
+| Eliminar un reporte | No | Solo los sospechosos (los confiables responden 409) |
+| Cambiar el escenario de lluvia | No | Sí |
+
+Las rutas de administración exigen la cabecera `Authorization: Bearer <token>`. Sin `VIGIA_ADMIN_TOKEN` responden 503, y después de 10 intentos fallidos por minuto desde la misma dirección responden 429.
+
+| Ruta de administración | Función |
+|---|---|
+| `GET /api/admin/session` | Verifica el token. |
+| `GET /api/admin/reports?trust=` | Todos los reportes guardados, con su confiabilidad, probabilidades por clase y coordenadas. |
+| `GET /api/admin/reports/{id}/photo` | Fotografía de cualquier reporte. |
+| `DELETE /api/admin/reports/{id}` | Elimina un reporte sospechoso y su fotografía. |
+| `PUT /api/admin/scenario` | Cambia el escenario de lluvia que muestra el mapa público y con el que se comparan los reportes. |
 
 ## Limitaciones de los datos
 
@@ -221,6 +280,8 @@ Es importante tener en cuenta algunas limitaciones de las fuentes utilizadas y d
 - **Copernicus DEM es un modelo digital de superficie.** En zonas urbanizadas, los edificios pueden generar pendientes que realmente no corresponden al terreno. Por eso, las celdas urbanas pueden tener más ruido que las ubicadas en las laderas.
 - **El inventario del SGC depende de las zonas que han sido estudiadas.** No representa necesariamente todos los lugares donde ocurren deslizamientos. De igual manera, DesInventar depende de los eventos que fueron reportados.
 - **El modelo de susceptibilidad se entrenó con información del departamento.** Después se aplica a celdas de 100 metros en Pamplona, pero todavía no ha sido validado con registros locales de deslizamientos del municipio.
+- **Las fotografías de entrenamiento no son de Pamplona.** Vienen de otros países y de bases públicas; el clasificador todavía no se ha probado con fotografías tomadas en los barrios de la demostración.
+- **Los conjuntos de prueba de fotografías son pequeños** (73 y 59 fotografías), así que los porcentajes por clase pueden variar varios puntos con otras fotografías.
 
 ## Fuentes de datos y licencias
 
@@ -230,8 +291,8 @@ Es importante tener en cuenta algunas limitaciones de las fuentes utilizadas y d
 - **Registros históricos de desastres:** DesInventar Sendai, Colombia.
 - **Precipitación:** Open-Meteo (CC BY 4.0).
 - **Modelo de fotografías:** CLIP de OpenAI (licencia MIT).
-- **Clasificador de inundaciones:** entrenado con una selección de AlleyFloodNet (Lee, O. y Joo, H., *AlleyFloodNet: A Ground-Level Image Dataset for Rapid Flood Detection in Economically and Flood-Vulnerable Areas*, Electronics 2025, 14(10), 2082, doi:10.3390/electronics14102082). En el repositorio solo se incluyen los pesos aprendidos; las fotografías originales no se redistribuyen.
-- **Fotografías de evaluación:** Wikimedia Commons (no incluidas en este repositorio).
+- **Clasificador de fotografías:** entrenado con AlleyFloodNet (Lee, O. y Joo, H., *AlleyFloodNet: A Ground-Level Image Dataset for Rapid Flood Detection in Economically and Flood-Vulnerable Areas*, Electronics 2025, 14(10), 2082, doi:10.3390/electronics14102082) y con 310 fotografías de Wikimedia Commons bajo dominio público, CC0, CC BY o CC BY-SA, cuyos autores y licencias se listan en `data/photo_training/attribution.json`. En el repositorio solo se incluyen los pesos aprendidos; las fotografías no se redistribuyen.
+- **Fotografías de evaluación:** Wikimedia Commons (no incluidas en este repositorio; las etiquetas están en `data/photo_training/`).
 - **Puntos de referencia de los barrios:** OpenStreetMap Nominatim.
 - **Contexto de amenazas:** diagnóstico del PBOT de Pamplona (2015) y una tesis geotécnica de la UIS sobre los barrios de Pamplona.
 
