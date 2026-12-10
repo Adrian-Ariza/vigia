@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { postReport, type Barrios, type Level, type Report } from './api'
 import { BrandMark, UiIcon, type UiIconName } from './icons'
 import { LEVEL_TEXT, RESULT_TEXT } from './labels'
+import { ThemeToggle } from './ThemeToggle'
 
 type SitePage = 'inicio' | 'mapa'
 
@@ -12,7 +13,7 @@ const SITE_LINKS: { page: SitePage | null; href: string; text: string; icon: UiI
 ]
 
 /** Top bar of the public pages: the home page and the full map. */
-export function SiteHeader({ current }: { current: SitePage }) {
+export function SiteHeader({ current, onAlerts, alertsOpen = false }: { current: SitePage; onAlerts?: () => void; alertsOpen?: boolean }) {
   return (
     <header className="topbar">
       <a className="brand" href="/">
@@ -23,7 +24,13 @@ export function SiteHeader({ current }: { current: SitePage }) {
         </span>
       </a>
       <nav aria-label="Secciones">
-        {SITE_LINKS.map((link) => (
+        <ThemeToggle />
+        {SITE_LINKS.map((link) => link.icon === 'bell' && onAlerts ? (
+          <button key={link.href} type="button" className="nav-alerts" onClick={onAlerts}
+            aria-label="Alertas" aria-haspopup="dialog" aria-expanded={alertsOpen} aria-controls="map-alerts">
+            <UiIcon name="bell" size={18} /><span className="nav-text">Alertas</span>
+          </button>
+        ) : (
           <a
             key={link.href}
             href={link.href}

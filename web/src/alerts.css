@@ -1,0 +1,33 @@
+.topbar nav .nav-alerts { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-weight: 500; }
+.topbar nav .nav-alerts:hover, .topbar nav .nav-alerts[aria-expanded='true'] { background: var(--brand-soft); color: var(--brand-dark); }
+.open-alert-feed { width: 100%; margin-bottom: 12px; color: var(--brand-dark); background: var(--brand-soft); }
+.alerts-drawer { position: fixed; inset: 0 0 0 auto; margin: 0; padding: 0; border: 0; border-left: 1px solid var(--rule); width: min(480px, 100%); max-width: 100%; height: 100dvh; max-height: 100dvh; color: var(--ink); background: var(--paper); box-shadow: -20px 0 80px #0003; overflow: auto; }
+.alerts-drawer::backdrop { background: #06140dc0; backdrop-filter: blur(3px); }
+.alerts-drawer[open] { animation: alerts-enter 220ms ease-out; }
+.alerts-drawer-content { min-height: 100%; padding: 22px; }
+.alerts-drawer-header { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; }
+.alerts-drawer-header h2 { font-size: 25px; margin: 8px 0; }
+.alerts-drawer-header p { font-size: 13px; margin: 0; }
+.alerts-drawer-header button { border-radius: 50%; width: 40px; height: 40px; padding: 0; flex: none; color: var(--ink); background: var(--light); }
+.alerts-eyebrow { display: flex; align-items: center; gap: 7px; font-size: 10px; letter-spacing: .12em; color: var(--brand-dark); font-weight: 700; }
+.alert-feed-shell { min-width: 0; }
+.alert-feed { height: 370px; overflow-y: auto; overscroll-behavior-y: contain; scroll-snap-type: y mandatory; border-radius: 18px; background: #10251c; scrollbar-width: thin; scrollbar-color: #7caa91 #10251c; }
+.alerts-drawer .alert-feed { height: clamp(280px, calc(100dvh - 215px), 740px); }
+.alert-slide { position: relative; height: 100%; min-height: 100%; scroll-snap-align: start; scroll-snap-stop: always; overflow: hidden; isolation: isolate; color: white; background: #10251c; }
+.alert-slide > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.alert-slide::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 30%, #06130da6 65%, #06130df5); }
+.alert-slide > img { z-index: -2; }
+.alert-slide-count { position: absolute; top: 16px; right: 16px; border: 1px solid #ffffff40; border-radius: 99px; padding: 5px 10px; background: #06130dbf; color: #fff; font-size: 12px; }
+.alert-slide-info { position: absolute; bottom: 22px; left: 22px; right: 22px; }
+.alert-slide-info h3 { display: flex; align-items: center; gap: 8px; color: #fff; font-size: 26px; margin: 12px 0 8px; }
+.alert-slide-info p { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; color: #e4efe8; font-size: 13px; margin: 0 0 18px; }
+.alert-slide-info .alert-map-action { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 9px 16px; border: 1px solid #ffffff50; border-radius: 99px; background: #ffffffed; color: #123523; font-weight: 650; font-size: 13px; text-decoration: none; }
+.alert-feed-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 12px; color: var(--muted); font-size: 12px; }
+.alert-feed-controls > div { display: flex; gap: 6px; }
+.alert-feed-controls button { height: 34px; width: 34px; padding: 0; background: var(--light); color: var(--ink); border-radius: 50%; }
+.alerts-empty { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 12px; text-align: center; padding: 48px 24px; background: var(--light); border-radius: 18px; }
+.alerts-empty p { max-width: 280px; line-height: 1.6; margin: 0; }
+@keyframes alerts-enter { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+@media (max-width: 960px) { .topbar nav .nav-alerts { padding: 8px 10px; } }
+@media (max-width: 600px) { .topbar nav .nav-alerts { padding: 8px; } .alerts-drawer-content { padding: 18px; } }
+@media (prefers-reduced-motion: reduce) { .alerts-drawer[open] { animation: none; } }

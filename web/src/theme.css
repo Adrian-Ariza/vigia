@@ -1,0 +1,164 @@
+/* Shared, semantic surfaces: public pages, map controls and admin. */
+:root {
+  color-scheme: light;
+  --light: #f5f7f6;
+  --paper: #ffffff;
+  --ink: #142922;
+  --body: #3b4c45;
+  --muted: #5d6c65;
+  --rule: #dce6e0;
+  --brand: #13843e;
+  --brand-dark: #07652b;
+  --brand-soft: #e5f4eb;
+  --radius: 20px;
+  --shadow: 0 2px 4px #132b1c04, 0 8px 28px #132b1c08;
+  --glass: rgb(255 255 255 / 0.9);
+  --soft-blue: #e9f2fc;
+  --soft-orange: #f9eee5;
+  --soft-red: #fcece8;
+  --soft-yellow: #fcf2de;
+  --danger-text: #a92e20;
+  --sidebar-bg: #13251e;
+  --risk-low-bg: #d9f1e3;
+  --risk-low-text: #17613b;
+  --risk-medium-bg: #ffe6a1;
+  --risk-medium-text: #644600;
+  --risk-high-bg: #b12d23;
+  --risk-high-text: #fff;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --light: #101715;
+  --paper: #19221e;
+  --ink: #f0f7f2;
+  --body: #d0ddd4;
+  --muted: #a6b8ac;
+  --rule: #33443a;
+  --brand: #168a46;
+  --brand-dark: #7ae9a5;
+  --brand-soft: #1d3c2b;
+  --low: #71cc98;
+  --high: #ffb3a8;
+  --flood: #88c4ff;
+  --fire: #ffad91;
+  --slide: #d9b78a;
+  --shadow: 0 4px 24px #0002;
+  --glass: rgb(25 34 30 / 0.92);
+  --soft-blue: #203648;
+  --soft-orange: #3a3026;
+  --soft-red: #3b2524;
+  --soft-yellow: #393322;
+  --danger-text: #ffb9ad;
+  --sidebar-bg: #121a16;
+  --risk-low-bg: #244934;
+  --risk-low-text: #a5e9bc;
+  --risk-medium-bg: #534221;
+  --risk-medium-text: #ffe1a2;
+  --risk-high-bg: #63302d;
+  --risk-high-text: #ffd5cc;
+}
+
+html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+body { background: var(--light); }
+button, .button, .card, input, select, textarea {
+  transition: background-color 180ms ease, border-color 180ms ease,
+    box-shadow 180ms ease, transform 180ms ease;
+}
+.card { border-color: var(--rule); }
+button:active:not(:disabled), .button:active { transform: translateY(1px); }
+.primary:hover:not(:disabled) { background: #096d31; color: #fff; }
+.topbar {
+  background: var(--glass);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.topbar nav .theme-toggle, .theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+}
+.theme-toggle:hover { background: var(--brand-soft); }
+.ui-icon { flex: none; }
+input, select, textarea { background: var(--paper); color: var(--ink); }
+.error, .emergency { background: var(--soft-red); color: var(--danger-text); }
+.danger { background: #ab2c22; color: #fff; border-color: #ab2c22; }
+.chip-bajo { background: var(--risk-low-bg); color: var(--risk-low-text); }
+.chip-medio { background: var(--risk-medium-bg); color: var(--risk-medium-text); }
+.chip-alto, .result-no_prevista {
+  background: var(--risk-high-bg); color: var(--risk-high-text);
+}
+.result-reportado { background: var(--soft-orange); color: var(--danger-text); }
+.result-sin_evento, .result-dudosa { color: var(--muted); }
+.result-confirmado { background: var(--brand-soft); color: var(--brand-dark); }
+.brand .brand-mark { background: #fff; border-radius: 12px; }
+.hero-status .hero-brand { background: #fff; border-radius: 14px; }
+.button.ghost { background: var(--paper); color: var(--ink); border-color: var(--rule); }
+.hero-status { background: var(--glass); border: 1px solid var(--rule); }
+.hero-status h2 { font-size: 16px; }
+.alert-icon-derrumbe { background: var(--soft-orange); }
+.alert-icon-inundacion { background: var(--soft-blue); }
+.alert-icon-incendio { background: var(--soft-red); }
+.sidebar { background: var(--sidebar-bg); }
+.sidebar > .theme-toggle { align-self: flex-end; }
+.login-card { position: relative; padding: 30px; border-radius: 24px; }
+.login-card > .theme-toggle { position: absolute; top: 14px; right: 14px; }
+.login-card > .brand-mark { background: #fff; border-radius: 18px; }
+.sidebar-brand .brand-mark { background: #fff; border-radius: 10px; }
+.detail-photo { background: var(--light); }
+.trust-sospechoso, .suspicion { background: var(--soft-yellow); color: var(--risk-medium-text); }
+.stat-icon-blue { background: var(--soft-blue); color: var(--flood); }
+.stat-icon-red { background: var(--soft-red); color: var(--danger-text); }
+.stat-icon-orange { background: var(--soft-yellow); color: var(--risk-medium-text); }
+.admin [class*='trust-'], .stat-icon { border: 1px solid transparent; }
+
+/* Leaflet keeps real tiles: only controls and overlays follow the theme. */
+.leaflet-container { background: var(--light); font-family: inherit; }
+.leaflet-bar a, .leaflet-control-layers, .leaflet-popup-content-wrapper,
+.leaflet-popup-tip, .leaflet-control-attribution {
+  background: var(--paper); color: var(--ink);
+}
+.leaflet-bar a:hover { background: var(--brand-soft); color: var(--ink); }
+.leaflet-control-layers-toggle { border-radius: 9px; }
+.leaflet-popup-content-wrapper { border: 1px solid var(--rule); border-radius: 16px; }
+.leaflet-popup-content p { color: var(--body); }
+.leaflet-control-attribution a { color: var(--brand-dark); }
+:root[data-theme='dark'] .leaflet-control-layers-toggle { background-color: #c7d4ca; }
+:root[data-theme='dark'] .gauge-alto { stroke: #ef9e8e; }
+:root[data-theme='dark'] .gauge-bajo { stroke: #79d69d; }
+:root[data-theme='dark'] .donut-total { fill: var(--ink); }
+:root[data-theme='dark'] .trend-dot { fill: var(--paper); }
+:root[data-theme='dark'] .table-wrap { background: var(--paper); }
+
+@media (max-width: 600px) {
+  .topbar { gap: 8px; padding: 10px 12px; }
+  .topbar nav { gap: 2px; }
+  .topbar nav a { padding: 8px; }
+  .topbar .brand { gap: 6px; }
+  .topbar .brand-mark { width: 45px; height: 32px; }
+  .topbar .brand b { font-size: 15px; }
+  .topbar .brand small, .topbar .nav-text, .topbar .cta-text { display: none; }
+  .topbar nav .theme-toggle { width: 34px; height: 34px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+.kpi-blue { background: var(--soft-blue); color: var(--flood); }
+.kpi-red { background: var(--soft-red); color: var(--danger-text); }
+.kpi-amber, .trust-warning { background: var(--soft-yellow); color: var(--risk-medium-text); }
+.dot-bajo { background: var(--risk-low-bg); color: var(--risk-low-text); }
+.dot-medio { background: var(--risk-medium-bg); color: var(--risk-medium-text); }
+.dot-alto { background: var(--risk-high-bg); color: var(--risk-high-text); }

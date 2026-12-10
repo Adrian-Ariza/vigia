@@ -13,10 +13,12 @@ import {
   type RiskResponse,
   type Scenario,
 } from '../api'
-import { LevelChip, RainGauge, ResultChip, SiteHeader, WebReportForm } from '../components'
+import { LevelChip, RainGauge, SiteHeader, WebReportForm } from '../components'
 import { EventIcon, UiIcon } from '../icons'
-import { EVENT_HINT, EVENT_LABELS, EVENT_PLURAL, LABEL_TEXT, LEVEL_TEXT, timeAgo } from '../labels'
+import { EVENT_HINT, EVENT_LABELS, EVENT_PLURAL, LEVEL_TEXT } from '../labels'
 import { RiskMap } from '../RiskMap'
+import { AlertFeed } from '../AlertFeed'
+import { Reveal } from '../Reveal'
 
 const POLL_MS = 10000
 const RECENT_ALERTS = 5
@@ -214,72 +216,40 @@ function RecentAlerts({ reports }: { reports: Report[] }) {
           Ver todas
         </a>
       </header>
-      {recent.length > 0 ? (
-        <ul className="alert-list">
-          {recent.map((r) => (
-            <li key={r.id}>
-              <a href="/mapa/#reportes" className="alert-item">
-                {r.label !== 'ninguno' && (
-                  <span className={`alert-icon alert-icon-${r.label}`}>
-                    <EventIcon label={r.label} size={20} />
-                  </span>
-                )}
-                <span className="alert-text">
-                  <b>{LABEL_TEXT[r.label]}</b>
-                  <span className="muted small">
-                    {r.barrio} · {timeAgo(r.created_at)}
-                  </span>
-                </span>
-                <ResultChip result={r.result} />
-              </a>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="muted">No hay reportes confiables en las últimas 72 horas.</p>
-      )}
+      <AlertFeed reports={recent} />
     </article>
   )
 }
 
-function InfoCards({
-  config,
-  risk,
-  barrioNames,
-}: {
+function InfoCards({ config, risk, barrioNames }: {
   config: AppConfig | null
   risk: RiskResponse | null
   barrioNames: Record<string, string>
 }) {
   const simulated = risk !== null && (risk.extra_rain_mm > 0 || risk.month_rain_mm !== null)
   return (
-    <section className="info-cards" aria-label="Información">
-      <article className="card info-card">
-        <span className="info-icon">
-          <UiIcon name="chat" />
-        </span>
-        <h2>Chat con GeoAlertaBot</h2>
-        <p className="muted small">
-          Envía la foto y el barrio desde Telegram; el bot te responde con el resultado.
-        </p>
-        {config?.bot_url ? (
-          <a className="text-link" href={config.bot_url} target="_blank" rel="noreferrer">
-            Abrir @{config.bot_username}
-            <UiIcon name="arrow" size={16} />
-          </a>
-        ) : (
-          <a className="text-link" href="#reportar">
-            Reportar desde la web
-            <UiIcon name="arrow" size={16} />
-          </a>
-        )}
+    <Reveal className="info-cards" aria-label="Información ambiental y canales de reporte">
+      <article className="card info-card telegram-info">
+        <div className="info-heading">
+          <span className="info-icon"><UiIcon name="send" /></span>
+          <h2>Chat con GeoAlertaBot</h2>
+        </div>
+        <p className="muted">Envía la foto y el barrio desde Telegram; el bot te responde con el resultado.</p>
+        <img className="chat-illustration" src="/brand/report-photo.png" width={1312} height={1312}
+          alt="" aria-hidden="true" loading="lazy" />
+        <a className="button primary chat-cta" href={config?.bot_url ?? '#reportar'}
+          {...(config?.bot_url ? { target: '_blank', rel: 'noreferrer' } : {})}>
+          <UiIcon name="send" size={17} />
+          {config?.bot_url ? `Abrir @${config.bot_username}` : 'Reportar desde la web'}
+          <UiIcon name="external" size={15} />
+        </a>
       </article>
 
       <article className="card info-card">
-        <span className="info-icon">
-          <UiIcon name="grid" />
-        </span>
-        <h2>Situación por barrio</h2>
+        <div className="info-heading">
+          <span className="info-icon"><UiIcon name="grid" /></span>
+          <h2>Situación por barrio</h2>
+        </div>
         {risk ? (
           <ul className="barrio-levels">
             {Object.entries(risk.summary).map(([barrioId, counts]) => (
@@ -287,7 +257,8 @@ function InfoCards({
                 <span>{barrioNames[barrioId] ?? barrioId}</span>
                 <span className="level-dots">
                   {LEVELS.map((level) => (
-                    <span key={level} className={`dot dot-${level}`} title={`Riesgo ${LEVEL_TEXT[level]}`}>
+                    <span key={level} className={`dot dot-${level}`}
+                      title={`${counts[level]} cuadras con riesgo ${LEVEL_TEXT[level]}`}>
                       {counts[level]}
                     </span>
                   ))}
@@ -295,97 +266,94 @@ function InfoCards({
               </li>
             ))}
           </ul>
-        ) : (
-          <p className="muted small">Cargando...</p>
-        )}
-        <p className="muted small">Cuadras de 100 m en riesgo alto, medio y bajo.</p>
+        ) : <p className="muted">Cargando la situación de los barrios...</p>}
+        <div className="risk-key" aria-label="Leyenda de niveles">
+          {LEVELS.map(level => <span key={level}><i className={`key-${level}`} />{LEVEL_TEXT[level]}</span>)}
+        </div>
+        <p className="muted small">Cuadras de 100 m por nivel de riesgo.</p>
       </article>
 
-      <article className="card info-card">
-        <span className="info-icon">
-          <UiIcon name="rain" />
-        </span>
-        <h2>Lluvia y pronóstico</h2>
-        {risk ? (
-          <>
-            <div className="rain-figures">
-              <div>
-                <b>{Math.round(risk.rain.rain_window_mm)} mm</b>
-                <span className="muted small">próximos 3 días</span>
-              </div>
-              <div>
-                <b>{Math.round(risk.rain.rain_prev_30d_mm)} mm</b>
-                <span className="muted small">último mes</span>
-              </div>
-            </div>
-            <p className="muted small">
-              {TRIGGER_TEXT[risk.trigger.level]}{' '}
+      <article className="card info-card weather-info">
+        <div className="info-heading">
+          <span className="info-icon"><UiIcon name="rain" /></span>
+          <h2>Lluvia y pronóstico</h2>
+        </div>
+        <UiIcon name="rain" size={72} />
+        {risk ? <>
+          <div className="rain-figures">
+            <div><UiIcon name="droplets" size={25} /><b>{Math.round(risk.rain.rain_window_mm)} mm</b><span className="muted small">próximos 3 días</span></div>
+            <div><UiIcon name="rain" size={25} /><b>{Math.round(risk.rain.rain_prev_30d_mm)} mm</b><span className="muted small">último mes</span></div>
+          </div>
+          <p className="muted small weather-note">
+            <UiIcon name="info" size={17} />
+            <span>{TRIGGER_TEXT[risk.trigger.level]}{' '}
               {risk.rain_source === 'open-meteo' ? 'Pronóstico de Open-Meteo' : 'Último pronóstico guardado'}
               {simulated && ' · escenario simulado'}.
-            </p>
-          </>
-        ) : (
-          <p className="muted small">Cargando el pronóstico...</p>
-        )}
+            </span>
+          </p>
+        </> : <p className="muted">Cargando el pronóstico...</p>}
       </article>
-    </section>
+    </Reveal>
   )
 }
+
+const REPORT_STEPS = [
+  { title: 'Toma una foto', text: 'Del derrumbe, la inundación o el incendio, sin ponerte en riesgo.',
+    image: '/brand/report-photo.png' },
+  { title: 'Indica el barrio', text: 'Elige el barrio o comparte tu ubicación desde Telegram.',
+    image: '/brand/report-location.png' },
+  { title: 'La IA revisa la foto', text: 'Analiza el contenido. Los reportes confiables aparecen en el mapa.',
+    image: '/brand/report-analysis.png' },
+]
 
 function ReportSection({ config, barrios }: { config: AppConfig | null; barrios: Barrios | null }) {
   return (
-    <section className="card report-section" id="reportar" aria-labelledby="report-title">
-      <div className="report-steps">
-        <h2 id="report-title">Reportar un evento</h2>
-        <ol className="steps">
-          <li>
-            <b>Toma una foto</b>
-            <span className="muted small">Del derrumbe, la inundación o el incendio, sin ponerte en riesgo.</span>
-          </li>
-          <li>
-            <b>Indica el barrio</b>
-            <span className="muted small">Elige el barrio o comparte tu ubicación desde Telegram.</span>
-          </li>
-          <li>
-            <b>La IA revisa la foto</b>
-            <span className="muted small">
-              Si es confiable aparece en el mapa; un derrumbe o una inundación sube el riesgo de las
-              cuadras cercanas durante 72 horas.
-            </span>
-          </li>
-        </ol>
-        <div className="row">
-          {config?.bot_url && (
-            <a className="button primary" href={config.bot_url} target="_blank" rel="noreferrer">
-              <UiIcon name="send" size={18} />
-              Reportar por Telegram
-            </a>
-          )}
+    <Reveal className="card report-section" id="reportar" aria-labelledby="report-title">
+      <header className="report-heading">
+        <span className="info-icon"><UiIcon name="camera" size={25} /></span>
+        <div><h2 id="report-title">Reportar un evento</h2>
+          <p className="muted">Contribuye a la vigilancia de riesgos en tu barrio.</p></div>
+      </header>
+      <div className={`report-layout${config?.bot_url ? ' with-poster' : ''}`}>
+        <div className="report-steps">
+          <ol className="steps">
+            {REPORT_STEPS.map(step => (
+              <li key={step.title}>
+                <b>{step.title}</b>
+                <span className="muted small">{step.text}</span>
+                <img src={step.image} width={320} height={220} loading="lazy" alt="" aria-hidden="true" />
+              </li>
+            ))}
+          </ol>
+          <p className="report-context muted small">Ilustraciones del proceso. Un derrumbe o una inundación confiable modifica el riesgo cercano durante 72 horas.</p>
+          <div className="report-actions">
+            {config?.bot_url && (
+              <a className="button primary" href={config.bot_url} target="_blank" rel="noreferrer">
+                <UiIcon name="send" size={18} />Reportar por Telegram
+              </a>
+            )}
+            {config?.web_reports_enabled && barrios && (
+              <details className="web-report">
+                <summary><UiIcon name="upload" size={18} />Enviar una foto desde aquí</summary>
+                <WebReportForm barrios={barrios} />
+              </details>
+            )}
+          </div>
         </div>
-        {config?.web_reports_enabled && barrios && (
-          <details className="web-report">
-            <summary>Enviar una foto desde aquí</summary>
-            <WebReportForm barrios={barrios} />
-          </details>
+        {config?.bot_url && (
+          <a className="report-poster" href={config.bot_url} target="_blank" rel="noreferrer">
+            <img src="/geoalertabot-poster.webp" loading="lazy" alt="Escanea para abrir GeoAlertaBot en Telegram" />
+            <span>También puedes escanear</span>
+          </a>
         )}
-        <p className="emergency">
-          <UiIcon name="alert" size={18} />
-          <span>
-            En una emergencia llama al <b>123</b>.
-          </span>
-        </p>
       </div>
-      {config?.bot_url && (
-        <a className="report-poster" href={config.bot_url} target="_blank" rel="noreferrer">
-          <img
-            src="/geoalertabot-poster.webp"
-            alt="Escanéame para usar GeoAlertaBot: reporta derrumbes, inundaciones e incendios en Telegram"
-          />
-        </a>
-      )}
-    </section>
+      <p className="emergency"><UiIcon name="alert" size={21} />
+        <span>En una emergencia llama al <b>123</b>.</span>
+      </p>
+    </Reveal>
   )
 }
+
 
 export default function HomeApp() {
   const { config, barrios, risk, reports, error } = usePublicData()

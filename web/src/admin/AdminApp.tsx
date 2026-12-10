@@ -21,6 +21,7 @@ import {
 } from '../api'
 import { LevelChip, RainGauge, ResultChip } from '../components'
 import { BrandMark, EventIcon, UiIcon, type UiIconName } from '../icons'
+import { ThemeToggle } from '../ThemeToggle'
 import { formatConfidence, LABEL_TEXT, SEVERITY_TEXT, timeAgo, TRUST_TEXT } from '../labels'
 import { RiskMap } from '../RiskMap'
 import { DonutChart, TrendChart, type Segment, type TrendPoint } from './charts'
@@ -109,6 +110,7 @@ function Login({ onSignedIn }: { onSignedIn: (token: string) => void }) {
   return (
     <main className="login">
       <form className="card login-card" onSubmit={submit}>
+        <ThemeToggle />
         <BrandMark size={112} />
         <p className="login-brand">GeoAlertaBot</p>
         <h1>Panel de administración</h1>
@@ -1020,6 +1022,7 @@ function Dashboard({ token, onSignOut }: { token: string; onSignOut: () => void 
             <small>Panel administrativo</small>
           </span>
         </a>
+        <ThemeToggle />
         <nav className="sidebar-nav">
           {VIEWS.map((item) => (
             <a

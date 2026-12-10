@@ -5,6 +5,8 @@ import '../index.css'
 import './home.css'
 import HomeApp from './HomeApp.tsx'
 
+import '../theme.css'
+
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing #root element')
 
